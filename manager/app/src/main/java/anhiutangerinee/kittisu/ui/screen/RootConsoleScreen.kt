@@ -725,16 +725,17 @@ fun RootConsoleScreen() {
         inputValue = newValue
     }
 
-    val terminalBg = Color(0xFF0D1117)
-    val terminalHeaderBg = Color(0xFF161B22)
-    val terminalInputBg = Color(0xFF131922)
-    val terminalDivider = Color(0xFF30363D)
-    val terminalFg = Color(0xFFE6EDF3)
-    val terminalCmdColor = Color(0xFF7EE787)
-    val terminalSysColor = Color(0xFF8B949E)
-    val terminalErrColor = Color(0xFFFF7B72)
-    val terminalWarnBg = Color(0xFF2A1D12)
-    val terminalWarnFg = Color(0xFFF2CC60)
+    val scheme = MaterialTheme.colorScheme
+    val terminalBg = scheme.surfaceContainerLowest
+    val terminalHeaderBg = scheme.surfaceContainer
+    val terminalInputBg = scheme.surfaceContainerLow
+    val terminalDivider = scheme.outlineVariant
+    val terminalFg = scheme.onSurface
+    val terminalCmdColor = scheme.primary
+    val terminalSysColor = scheme.onSurfaceVariant
+    val terminalErrColor = scheme.error
+    val terminalWarnBg = scheme.tertiaryContainer
+    val terminalWarnFg = scheme.onTertiaryContainer
 
     Scaffold(
         topBar = {
@@ -804,16 +805,16 @@ fun RootConsoleScreen() {
                 .padding(horizontal = 10.dp, vertical = 4.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            // Unified M3 Expressive Terminal Window (Header + Inline Caution + Output + Prompt)
+            // Unified M3 Terminal Window (Header + Inline Caution + Output + Prompt + Extra Keys)
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f),
-                shape = RoundedCornerShape(18.dp),
+                shape = MaterialTheme.shapes.large,
                 color = terminalBg,
                 border = BorderStroke(
-                    width = 0.8.dp,
-                    color = terminalDivider.copy(alpha = 0.7f)
+                    width = 0.5.dp,
+                    color = terminalDivider.copy(alpha = 0.45f)
                 )
             ) {
                 Column(modifier = Modifier.fillMaxSize()) {
@@ -822,22 +823,22 @@ fun RootConsoleScreen() {
                         modifier = Modifier
                             .fillMaxWidth()
                             .background(terminalHeaderBg)
-                            .padding(horizontal = 12.dp, vertical = 6.dp),
+                            .padding(horizontal = 12.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Surface(
-                            shape = RoundedCornerShape(6.dp),
-                            color = if (isRoot) Color(0xFF1F3A26) else Color(0xFF3E1F22)
+                            shape = MaterialTheme.shapes.extraSmall,
+                            color = if (isRoot) scheme.primaryContainer else scheme.errorContainer
                         ) {
                             Text(
                                 text = if (isRoot) "ROOT #" else "USER $",
                                 style = MaterialTheme.typography.labelSmall.copy(
                                     fontFamily = FontFamily.Monospace,
-                                    fontSize = 10.sp,
+                                    fontSize = 10.5.sp,
                                     fontWeight = FontWeight.Bold
                                 ),
-                                color = if (isRoot) terminalCmdColor else terminalErrColor,
+                                color = if (isRoot) scheme.onPrimaryContainer else scheme.onErrorContainer,
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                             )
                         }
@@ -981,15 +982,15 @@ fun RootConsoleScreen() {
                         FilledIconButton(
                             onClick = { submitCurrentCommand() },
                             colors = IconButtonDefaults.filledIconButtonColors(
-                                containerColor = if (isRoot) Color(0xFF1F3A26) else Color(0xFF21262D),
-                                contentColor = if (isRoot) terminalCmdColor else terminalFg
+                                containerColor = if (isRoot) scheme.primaryContainer else scheme.secondaryContainer,
+                                contentColor = if (isRoot) scheme.onPrimaryContainer else scheme.onSecondaryContainer
                             ),
-                            modifier = Modifier.size(26.dp)
+                            modifier = Modifier.size(32.dp)
                         ) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.TwoTone.Send,
                                 contentDescription = stringResource(R.string.root_console_run),
-                                modifier = Modifier.size(13.dp)
+                                modifier = Modifier.size(16.dp)
                             )
                         }
                     }
@@ -1159,18 +1160,18 @@ fun RootConsoleScreen() {
 @Composable
 private fun ModifierStatusTag(label: String) {
     Surface(
-        shape = RoundedCornerShape(4.dp),
-        color = Color(0xFF1F6FEB).copy(alpha = 0.28f)
+        shape = MaterialTheme.shapes.extraSmall,
+        color = MaterialTheme.colorScheme.primaryContainer
     ) {
         Text(
             text = label,
             style = MaterialTheme.typography.labelSmall.copy(
                 fontFamily = FontFamily.Monospace,
-                fontSize = 9.sp,
+                fontSize = 9.5.sp,
                 fontWeight = FontWeight.Bold
             ),
-            color = Color(0xFF79C0FF),
-            modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp)
+            color = MaterialTheme.colorScheme.onPrimaryContainer,
+            modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp)
         )
     }
 }
@@ -1183,28 +1184,25 @@ private fun ConsoleExtraKey(
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
+    val scheme = MaterialTheme.colorScheme
     val containerColor = when {
-        active -> Color(0xFF1F6FEB)
-        isDanger -> Color(0xFF3E1F22)
-        else -> Color(0xFF21262D)
+        active -> scheme.primaryContainer
+        isDanger -> scheme.errorContainer
+        else -> scheme.surfaceContainerHigh
     }
     val contentColor = when {
-        active -> Color.White
-        isDanger -> Color(0xFFFF7B72)
-        else -> Color(0xFFD0D7DE)
+        active -> scheme.onPrimaryContainer
+        isDanger -> scheme.onErrorContainer
+        else -> scheme.onSurface
     }
-    val border = if (active) {
-        BorderStroke(0.8.dp, Color(0xFF79C0FF))
-    } else null
 
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(6.dp),
+        shape = MaterialTheme.shapes.small,
         color = containerColor,
         contentColor = contentColor,
-        border = border,
         modifier = modifier
-            .height(26.dp)
+            .height(32.dp)
             .semantics {
                 role = Role.Button
                 selected = active
@@ -1218,7 +1216,7 @@ private fun ConsoleExtraKey(
                 softWrap = false,
                 style = MaterialTheme.typography.labelSmall.copy(
                     fontFamily = FontFamily.Monospace,
-                    fontSize = 9.5.sp,
+                    fontSize = 10.5.sp,
                     fontWeight = if (active) FontWeight.Bold else FontWeight.Medium
                 )
             )
@@ -1235,16 +1233,16 @@ private fun ConsoleArrowKey(
 ) {
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(6.dp),
-        color = Color(0xFF21262D),
-        contentColor = Color(0xFFD0D7DE),
-        modifier = modifier.height(26.dp)
+        shape = MaterialTheme.shapes.small,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        modifier = modifier.height(32.dp)
     ) {
         Box(contentAlignment = Alignment.Center) {
             Icon(
                 imageVector = icon,
                 contentDescription = contentDesc,
-                modifier = Modifier.size(15.dp)
+                modifier = Modifier.size(16.dp)
             )
         }
     }

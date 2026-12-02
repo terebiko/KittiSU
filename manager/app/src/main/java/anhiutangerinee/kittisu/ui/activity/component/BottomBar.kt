@@ -106,19 +106,14 @@ fun BottomBar(
 
     val animatedSelectedIndex by animateFloatAsState(
         targetValue = (if (isDraggingPill) dragTargetIndex else effectiveSelectedIndex).toFloat(),
-        animationSpec = if (isDraggingPill) {
-            spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMedium)
-        } else {
-            spring(dampingRatio = 0.74f, stiffness = 420f)
-        },
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioNoBouncy,
+            stiffness = 460f
+        ),
         label = "bottom_bar_selected_index"
     )
 
-    val pillScale by animateFloatAsState(
-        targetValue = if (isDraggingPill) 1.05f else 1f,
-        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
-        label = "bottom_bar_pill_scale"
-    )
+    val pillScale = 1f
 
     AnimatedVisibility(
         visible = visible,
@@ -158,17 +153,20 @@ fun BottomBar(
                     .padding(horizontal = horizontalScreenPadding, vertical = 14.dp),
                 contentAlignment = Alignment.Center
             ) {
+                val hasCustomBg = CardConfig.isCustomBackgroundEnabled || CardConfig.isFullScreenBackgroundEnabled
                 Surface(
                     modifier = Modifier.wrapContentWidth(),
                     shape = CircleShape,
-                    tonalElevation = 2.dp,
-                    shadowElevation = 4.dp,
-                    border = BorderStroke(
-                        width = 0.8.dp,
-                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
-                    ),
+                    tonalElevation = 3.dp,
+                    shadowElevation = if (hasCustomBg) 2.dp else 3.dp,
+                    border = if (hasCustomBg) {
+                        BorderStroke(
+                            width = 0.7.dp,
+                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
+                        )
+                    } else null,
                     color = m3CardContainerColor().copy(
-                        alpha = CardConfig.cardAlpha.coerceAtLeast(0.92f)
+                        alpha = CardConfig.cardAlpha.coerceAtLeast(0.94f)
                     )
                 ) {
                     Box(
@@ -309,8 +307,8 @@ fun BottomBar(
                                         Text(
                                             text = labelText,
                                             style = MaterialTheme.typography.labelSmall.copy(
-                                                fontSize = 10.sp,
-                                                lineHeight = 12.sp,
+                                                fontSize = 11.sp,
+                                                lineHeight = 13.sp,
                                                 fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium
                                             ),
                                             color = contentTint,

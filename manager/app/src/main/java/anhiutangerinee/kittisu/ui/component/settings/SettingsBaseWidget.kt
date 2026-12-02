@@ -47,7 +47,7 @@ import anhiutangerinee.kittisu.ui.theme.m3CardContainerColor
  * A [CompositionLocal] that provides the dynamically calculated [Shape] for items
  * inside a [SegmentedColumn]. Defaults to a rounded corner shape with 16.dp.
  */
-val LocalSegmentedItemShape = compositionLocalOf<Shape> { RoundedCornerShape(24.dp) }
+val LocalSegmentedItemShape = compositionLocalOf<Shape> { RoundedCornerShape(16.dp) }
 
 /**
  * A base widget component designed for setting items and list entries.

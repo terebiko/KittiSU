@@ -106,9 +106,9 @@ object CardConfig {
         if (!isCustomAlphaSet) {
             updateAlpha(if (isDarkMode) 0.88f else 1f, false)
         }
-        // 暗色模式下默认启用轻微阴影
-        if (isDarkMode && !isCustomBackgroundEnabled) {
-            updateShadow(true, 2.dp)
+        // M3 uses tonal surface containers rather than drop shadows for routine cards
+        if (!isCustomBackgroundEnabled) {
+            updateShadow(false, 0.dp)
         }
     }
 

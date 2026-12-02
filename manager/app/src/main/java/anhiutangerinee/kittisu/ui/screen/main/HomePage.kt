@@ -75,6 +75,7 @@ import androidx.compose.material.icons.twotone.Error
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenuGroup
 import androidx.compose.material3.DropdownMenuItem
@@ -864,8 +865,8 @@ fun UpdateCard() {
         visible = newVersion.isNewerThan(currentVersionCode, BuildConfig.GIT_COMMIT),
         enter = fadeIn() + expandVertically(
             animationSpec = spring(
-                dampingRatio = Spring.DampingRatioMediumBouncy,
-                stiffness = Spring.StiffnessLow
+                dampingRatio = Spring.DampingRatioNoBouncy,
+                stiffness = Spring.StiffnessMediumLow
             )
         ),
         exit = shrinkVertically() + fadeOut()
@@ -1068,19 +1069,19 @@ private fun StatusCard(
     }
     val hasAnyCustomBg = hasCustomCardBg || ThemeConfig.isFullScreenBackgroundEnabled
     val badgeContainerColor = when {
-        hasCustomCardBg -> Color.Black.copy(alpha = 0.38f)
-        hasAnyCustomBg -> MaterialTheme.colorScheme.surface.copy(alpha = 0.38f)
-        else -> MaterialTheme.colorScheme.surface.copy(alpha = 0.50f)
+        hasCustomCardBg -> Color.Black.copy(alpha = 0.42f)
+        hasAnyCustomBg -> MaterialTheme.colorScheme.surface.copy(alpha = 0.45f)
+        else -> MaterialTheme.colorScheme.surface.copy(alpha = 0.56f)
     }
-    val badgeBorder = remember(statusOnContainer, hasCustomCardBg, hasAnyCustomBg) {
-        androidx.compose.foundation.BorderStroke(
-            width = 0.9.dp,
-            color = when {
-                hasCustomCardBg -> Color.White.copy(alpha = 0.42f)
-                hasAnyCustomBg -> statusOnContainer.copy(alpha = 0.28f)
-                else -> statusOnContainer.copy(alpha = 0.18f)
-            }
-        )
+    val badgeBorder: androidx.compose.foundation.BorderStroke? = remember(hasCustomCardBg) {
+        if (hasCustomCardBg) {
+            androidx.compose.foundation.BorderStroke(
+                width = 0.8.dp,
+                color = Color.White.copy(alpha = 0.36f)
+            )
+        } else {
+            null
+        }
     }
     val customBgTextShadow = remember(hasCustomCardBg) {
         if (hasCustomCardBg) {
@@ -1093,7 +1094,7 @@ private fun StatusCard(
     }
 
     ElevatedCard(
-        shape = MaterialTheme.shapes.extraLarge,
+        shape = MaterialTheme.shapes.largeIncreased,
         colors = getCardColors(statusContainer).let {
             if (hasCustomCardBg) {
                 CardDefaults.elevatedCardColors(
@@ -1319,243 +1320,234 @@ private fun StatusCard(
                         .clickable(enabled = isClickableStatus) {
                             onClickInstall()
                         }
-                        .padding(vertical = 24.dp, horizontal = 24.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center
+                        .padding(horizontal = 20.dp, vertical = 20.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
-                    Surface(
-                        modifier = Modifier.size(44.dp),
-                        shape = CircleShape,
-                        color = badgeContainerColor,
-                        border = badgeBorder
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                imageVector = statusIcon,
-                                contentDescription = null,
-                                tint = statusOnContainer,
-                                modifier = Modifier.size(22.dp)
-                            )
-                        }
-                    }
-
-                    Spacer(Modifier.height(12.dp))
-
-                    when {
-                        isWorking -> {
-                            val workingModeText = when {
-                                isSafeMode -> stringResource(id = R.string.safe_mode)
-                                else -> stringResource(id = R.string.home_working)
-                            }
-                            val workingModeSurfaceText = when {
-                                systemStatus.isKernelPatchActive -> "KernelPatch"
-                                systemStatus.lkmMode == true -> "LKM"
-                                else -> "Built-in"
-                            }
-
-                            Text(
-                                text = workingModeText,
-                                style = MaterialTheme.typography.headlineSmall.copy(
-                                    shadow = customBgTextShadow
-                                ),
-                                color = statusOnContainer,
-                                fontWeight = FontWeight.Bold
-                            )
-                            Spacer(Modifier.height(8.dp))
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp)
-                            ) {
-                                LabelText(
-                                    label = workingModeSurfaceText,
-                                    containerColor = badgeContainerColor,
-                                    contentColor = statusOnContainer,
-                                    border = badgeBorder
+                        Surface(
+                            modifier = Modifier.size(48.dp),
+                            shape = MaterialTheme.shapes.medium,
+                            color = badgeContainerColor,
+                            border = badgeBorder
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    imageVector = statusIcon,
+                                    contentDescription = null,
+                                    tint = statusOnContainer,
+                                    modifier = Modifier.size(24.dp)
                                 )
-                                if (systemStatus.isKernelPatchActive) {
-                                    LabelText(
-                                        label = "APatch",
-                                        containerColor = badgeContainerColor,
-                                        contentColor = statusOnContainer,
-                                        border = badgeBorder
-                                    )
-                                }
-                                if (isLateLoadMode) {
-                                    LabelText(
-                                        label = stringResource(id = R.string.jailbreak_mode),
-                                        containerColor = badgeContainerColor,
-                                        contentColor = statusOnContainer,
-                                        border = badgeBorder
-                                    )
-                                }
-                                if (machine != "aarch64") {
-                                    LabelText(
-                                        label = machine,
-                                        containerColor = badgeContainerColor,
-                                        contentColor = statusOnContainer,
-                                        border = badgeBorder
-                                    )
-                                }
                             }
-                            val isHideVersion = LocalContext.current
-                                .getSharedPreferences("settings", Context.MODE_PRIVATE)
-                                .getBoolean("is_hide_version", false)
-                            if (!isHideVersion) {
-                                Spacer(Modifier.height(8.dp))
-                                val versionDisplay = if (systemStatus.isKernelPatchActive) {
-                                    systemStatus.kernelPatchVersion?.let { "KernelPatch $it" }
-                                } else {
-                                    systemStatus.ksuFullVersion
+                        }
+
+                        Spacer(Modifier.width(16.dp))
+
+                        Column(modifier = Modifier.weight(1f)) {
+                            when {
+                                isWorking -> {
+                                    val workingModeText = if (isSafeMode) {
+                                        stringResource(id = R.string.safe_mode)
+                                    } else {
+                                        stringResource(id = R.string.home_working)
+                                    }
+                                    val workingModeSurfaceText = when {
+                                        systemStatus.isKernelPatchActive -> "KernelPatch"
+                                        systemStatus.lkmMode == true -> "LKM"
+                                        else -> "Built-in"
+                                    }
+
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                    ) {
+                                        Text(
+                                            text = workingModeText,
+                                            style = MaterialTheme.typography.titleLarge.copy(
+                                                shadow = customBgTextShadow
+                                            ),
+                                            color = statusOnContainer,
+                                            fontWeight = FontWeight.SemiBold
+                                        )
+                                        LabelText(
+                                            label = workingModeSurfaceText,
+                                            containerColor = badgeContainerColor,
+                                            contentColor = statusOnContainer,
+                                            border = badgeBorder
+                                        )
+                                        if (systemStatus.isKernelPatchActive) {
+                                            LabelText(
+                                                label = "APatch",
+                                                containerColor = badgeContainerColor,
+                                                contentColor = statusOnContainer,
+                                                border = badgeBorder
+                                            )
+                                        }
+                                        if (isLateLoadMode) {
+                                            LabelText(
+                                                label = stringResource(id = R.string.jailbreak_mode),
+                                                containerColor = badgeContainerColor,
+                                                contentColor = statusOnContainer,
+                                                border = badgeBorder
+                                            )
+                                        }
+                                        if (machine != "aarch64") {
+                                            LabelText(
+                                                label = machine,
+                                                containerColor = badgeContainerColor,
+                                                contentColor = statusOnContainer,
+                                                border = badgeBorder
+                                            )
+                                        }
+                                    }
+
+                                    val isHideVersion = LocalContext.current
+                                        .getSharedPreferences("settings", Context.MODE_PRIVATE)
+                                        .getBoolean("is_hide_version", false)
+                                    if (!isHideVersion) {
+                                        Spacer(Modifier.height(4.dp))
+                                        val versionDisplay = if (systemStatus.isKernelPatchActive) {
+                                            systemStatus.kernelPatchVersion?.let { "KernelPatch $it" }
+                                        } else {
+                                            systemStatus.ksuFullVersion
+                                        }
+                                        versionDisplay?.let {
+                                            Text(
+                                                text = stringResource(R.string.home_working_version, it),
+                                                style = MaterialTheme.typography.bodyMedium.copy(
+                                                    shadow = customBgTextShadow
+                                                ),
+                                                color = statusOnContainer.copy(alpha = 0.88f),
+                                            )
+                                        }
+                                    }
                                 }
-                                versionDisplay?.let {
+
+                                else -> {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        Text(
+                                            text = stringResource(R.string.home_not_installed),
+                                            style = MaterialTheme.typography.titleLarge.copy(
+                                                shadow = customBgTextShadow
+                                            ),
+                                            color = statusOnContainer,
+                                            fontWeight = FontWeight.SemiBold
+                                        )
+                                        LabelText(
+                                            label = if (systemStatus.kernelVersion.isGKI()) "GKI 5.10+" else "Boot Patch",
+                                            containerColor = badgeContainerColor,
+                                            contentColor = statusOnContainer,
+                                            border = badgeBorder
+                                        )
+                                    }
+                                    Spacer(Modifier.height(4.dp))
                                     Text(
-                                        text = stringResource(R.string.home_working_version, it),
+                                        text = stringResource(R.string.home_click_to_install),
                                         style = MaterialTheme.typography.bodyMedium.copy(
                                             shadow = customBgTextShadow
                                         ),
-                                        color = statusOnContainer.copy(alpha = 0.92f),
+                                        color = statusOnContainer.copy(alpha = 0.88f)
                                     )
                                 }
                             }
-                            if (systemStatus.isKernelPatchActive) {
-                                Spacer(Modifier.height(12.dp))
-                                Row(
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                    verticalAlignment = Alignment.CenterVertically
+                        }
+
+                        Icon(
+                            imageVector = Icons.TwoTone.ChevronRight,
+                            contentDescription = null,
+                            tint = statusOnContainer.copy(alpha = 0.75f),
+                            modifier = Modifier.size(22.dp)
+                        )
+                    }
+
+                    // Contextual secondary actions row (only shown when relevant)
+                    if (isWorking && systemStatus.isKernelPatchActive) {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            FilledTonalButton(
+                                onClick = onClickKpm,
+                                colors = ButtonDefaults.filledTonalButtonColors(
+                                    containerColor = badgeContainerColor,
+                                    contentColor = statusOnContainer
+                                )
+                            ) {
+                                Icon(
+                                    imageVector = Icons.TwoTone.Memory,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Spacer(Modifier.width(6.dp))
+                                Text(text = "KPM")
+                            }
+                            if (!systemStatus.isApdInstalled) {
+                                Button(
+                                    onClick = onClickInstallApd,
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = MaterialTheme.colorScheme.primary,
+                                        contentColor = MaterialTheme.colorScheme.onPrimary
+                                    )
                                 ) {
-                                    Surface(
-                                        onClick = onClickKpm,
-                                        shape = CircleShape,
-                                        color = badgeContainerColor,
-                                        contentColor = statusOnContainer,
-                                        border = badgeBorder
-                                    ) {
-                                        Row(
-                                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                        ) {
-                                            Icon(
-                                                imageVector = Icons.TwoTone.Memory,
-                                                contentDescription = null,
-                                                modifier = Modifier.size(16.dp)
-                                            )
-                                            Text(
-                                                text = "KPM",
-                                                style = MaterialTheme.typography.labelLarge,
-                                                fontWeight = FontWeight.SemiBold
-                                            )
-                                        }
-                                    }
-                                    if (!systemStatus.isApdInstalled) {
-                                        Surface(
-                                            onClick = onClickInstallApd,
-                                            shape = CircleShape,
-                                            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.94f),
-                                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                                            tonalElevation = 2.dp
-                                        ) {
-                                            Row(
-                                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
-                                                verticalAlignment = Alignment.CenterVertically,
-                                                horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                            ) {
-                                                Icon(
-                                                    imageVector = Icons.TwoTone.Download,
-                                                    contentDescription = null,
-                                                    modifier = Modifier.size(16.dp)
-                                                )
-                                                Text(
-                                                    text = stringResource(R.string.home_apd_install_button),
-                                                    style = MaterialTheme.typography.labelLarge,
-                                                    fontWeight = FontWeight.SemiBold
-                                                )
-                                            }
-                                        }
-                                    }
+                                    Icon(
+                                        imageVector = Icons.TwoTone.Download,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                    Spacer(Modifier.width(6.dp))
+                                    Text(text = stringResource(R.string.home_apd_install_button))
                                 }
                             }
                         }
-                        else -> {
-                            Text(
-                                text = stringResource(R.string.home_not_installed),
-                                style = MaterialTheme.typography.headlineSmall.copy(
-                                    shadow = customBgTextShadow
-                                ),
-                                color = statusOnContainer,
-                                fontWeight = FontWeight.Bold
-                            )
-                            Spacer(Modifier.height(8.dp))
-                            LabelText(
-                                label = if (systemStatus.kernelVersion.isGKI()) "GKI 5.10+" else "Boot Patch",
-                                containerColor = badgeContainerColor,
-                                contentColor = statusOnContainer,
-                                border = badgeBorder
-                            )
-                            Spacer(Modifier.height(16.dp))
-                            Row(
-                                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Surface(
-                                    onClick = onClickInstall,
-                                    shape = CircleShape,
-                                    color = if (hasCustomCardBg) {
-                                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.94f)
+                    } else if (!isWorking) {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Button(
+                                onClick = onClickInstall,
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = if (hasCustomCardBg) {
+                                        MaterialTheme.colorScheme.primaryContainer
                                     } else {
-                                        MaterialTheme.colorScheme.surface.copy(alpha = 0.92f)
+                                        MaterialTheme.colorScheme.surface
                                     },
                                     contentColor = if (hasCustomCardBg) {
                                         MaterialTheme.colorScheme.onPrimaryContainer
                                     } else {
                                         MaterialTheme.colorScheme.onSurface
-                                    },
-                                    tonalElevation = 2.dp
-                                ) {
-                                    Row(
-                                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.TwoTone.Download,
-                                            contentDescription = null,
-                                            modifier = Modifier.size(18.dp)
-                                        )
-                                        Text(
-                                            text = stringResource(R.string.home_click_to_install),
-                                            style = MaterialTheme.typography.labelLarge,
-                                            fontWeight = FontWeight.SemiBold
-                                        )
                                     }
-                                }
-                                Surface(
-                                    onClick = onClickSuperKey,
-                                    shape = CircleShape,
-                                    color = badgeContainerColor,
-                                    contentColor = statusOnContainer,
-                                    border = badgeBorder
-                                ) {
-                                    Row(
-                                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.TwoTone.Key,
-                                            contentDescription = null,
-                                            modifier = Modifier.size(16.dp)
-                                        )
-                                        Text(
-                                            text = "SuperKey",
-                                            style = MaterialTheme.typography.labelLarge,
-                                            fontWeight = FontWeight.Medium
-                                        )
-                                    }
-                                }
+                                )
+                            ) {
+                                Icon(
+                                    imageVector = Icons.TwoTone.Download,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Spacer(Modifier.width(6.dp))
+                                Text(text = stringResource(R.string.home_click_to_install))
+                            }
+                            FilledTonalButton(
+                                onClick = onClickSuperKey,
+                                colors = ButtonDefaults.filledTonalButtonColors(
+                                    containerColor = badgeContainerColor,
+                                    contentColor = statusOnContainer
+                                )
+                            ) {
+                                Icon(
+                                    imageVector = Icons.TwoTone.Key,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Spacer(Modifier.width(6.dp))
+                                Text(text = "SuperKey")
                             }
                             if (systemStatus.kernelVersion.isGKI() && systemStatus.isSELinuxPermissive) {
-                                Spacer(Modifier.height(12.dp))
                                 Button(
                                     onClick = onClickJailbreak,
                                     colors = ButtonDefaults.buttonColors(
@@ -1579,40 +1571,31 @@ fun LearnMoreCard() {
     val uriHandler = LocalUriHandler.current
     val url = stringResource(R.string.home_learn_kernelsu_url)
 
-    ElevatedCard(
+    Surface(
+        onClick = { uriHandler.openUri(url) },
         shape = MaterialTheme.shapes.large,
-        colors = getCardColors(m3CardContainerColor()),
-        elevation = CardDefaults.cardElevation(defaultElevation = cardElevation)
+        color = m3CardContainerColor().copy(alpha = CardConfig.cardAlpha),
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        modifier = Modifier.fillMaxWidth()
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clickable {
-                    uriHandler.openUri(url)
-                }
-                .padding(horizontal = 18.dp, vertical = 16.dp),
+                .padding(horizontal = 20.dp, vertical = 16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Surface(
-                modifier = Modifier.size(40.dp),
-                shape = RoundedCornerShape(12.dp),
-                color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.72f),
-                contentColor = MaterialTheme.colorScheme.onSecondaryContainer
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.TwoTone.MenuBook,
-                        contentDescription = null,
-                        modifier = Modifier.size(20.dp)
-                    )
-                }
-            }
-            Spacer(Modifier.width(14.dp))
+            Icon(
+                imageVector = Icons.AutoMirrored.TwoTone.MenuBook,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(22.dp)
+            )
+            Spacer(Modifier.width(16.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = stringResource(R.string.home_learn_kernelsu),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Medium,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Spacer(Modifier.height(2.dp))
@@ -1620,11 +1603,11 @@ fun LearnMoreCard() {
                     text = stringResource(R.string.home_click_to_learn_kernelsu),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 3,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
             }
-            Spacer(Modifier.width(10.dp))
+            Spacer(Modifier.width(12.dp))
             Icon(
                 imageVector = Icons.AutoMirrored.TwoTone.OpenInNew,
                 contentDescription = null,
@@ -1639,40 +1622,31 @@ fun LearnMoreCard() {
 fun DonateCard() {
     val uriHandler = LocalUriHandler.current
 
-    ElevatedCard(
+    Surface(
+        onClick = { uriHandler.openUri("https://patreon.com/weishu") },
         shape = MaterialTheme.shapes.large,
-        colors = getCardColors(m3CardContainerColor()),
-        elevation = getCardElevation(),
+        color = m3CardContainerColor().copy(alpha = CardConfig.cardAlpha),
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        modifier = Modifier.fillMaxWidth()
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clickable {
-                    uriHandler.openUri("https://patreon.com/weishu")
-                }
-                .padding(horizontal = 18.dp, vertical = 16.dp),
+                .padding(horizontal = 20.dp, vertical = 16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Surface(
-                modifier = Modifier.size(40.dp),
-                shape = RoundedCornerShape(12.dp),
-                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.75f),
-                contentColor = MaterialTheme.colorScheme.onPrimaryContainer
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        imageVector = Icons.TwoTone.Favorite,
-                        contentDescription = null,
-                        modifier = Modifier.size(20.dp)
-                    )
-                }
-            }
-            Spacer(Modifier.width(14.dp))
+            Icon(
+                imageVector = Icons.TwoTone.Favorite,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(22.dp)
+            )
+            Spacer(Modifier.width(16.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = stringResource(R.string.home_support_title),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Medium,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Spacer(Modifier.height(2.dp))
@@ -1680,11 +1654,11 @@ fun DonateCard() {
                     text = stringResource(R.string.home_support_content),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 3,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
             }
-            Spacer(Modifier.width(10.dp))
+            Spacer(Modifier.width(12.dp))
             Icon(
                 imageVector = Icons.AutoMirrored.TwoTone.OpenInNew,
                 contentDescription = null,
@@ -1806,15 +1780,16 @@ private fun InfoCard(
         )
     }
 
-    ElevatedCard(
+    Surface(
         shape = MaterialTheme.shapes.large,
-        colors = getCardColors(m3CardContainerColor()),
-        elevation = getCardElevation(),
+        color = m3CardContainerColor().copy(alpha = CardConfig.cardAlpha),
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        modifier = Modifier.fillMaxWidth()
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 8.dp),
+                .padding(vertical = 6.dp),
         ) {
             entries.forEachIndexed { index, entry ->
                 Row(
@@ -1827,30 +1802,22 @@ private fun InfoCard(
                             haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
                             Toast.makeText(context, "${entry.label}: ${entry.content}", Toast.LENGTH_SHORT).show()
                         }
-                        .padding(horizontal = 18.dp, vertical = 11.dp)
+                        .padding(horizontal = 20.dp, vertical = 12.dp)
                 ) {
-                    Surface(
-                        modifier = Modifier.size(36.dp),
-                        shape = RoundedCornerShape(10.dp),
-                        color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.6f),
-                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                imageVector = entry.icon,
-                                contentDescription = null,
-                                modifier = Modifier.size(18.dp),
-                            )
-                        }
-                    }
-                    Spacer(modifier = Modifier.width(14.dp))
+                    Icon(
+                        imageVector = entry.icon,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(20.dp),
+                    )
+                    Spacer(modifier = Modifier.width(16.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = entry.label,
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
-                        Spacer(modifier = Modifier.height(1.dp))
+                        Spacer(modifier = Modifier.height(2.dp))
                         Text(
                             text = entry.content,
                             style = MaterialTheme.typography.bodyMedium,
@@ -1862,9 +1829,9 @@ private fun InfoCard(
                 }
                 if (index < entries.lastIndex) {
                     HorizontalDivider(
-                        modifier = Modifier.padding(start = 68.dp, end = 18.dp),
+                        modifier = Modifier.padding(start = 56.dp, end = 20.dp),
                         thickness = 0.5.dp,
-                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
+                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
                     )
                 }
             }

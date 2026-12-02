@@ -476,18 +476,27 @@ fun ScriptRunnerScreen() {
                         modifier = Modifier.weight(1f)
                     )
                     runExitCode?.let { code ->
+                        val ok = code == 0
                         Surface(
-                            shape = RoundedCornerShape(6.dp),
-                            color = if (code == 0) Color(0xFF1F3A26) else Color(0xFF3E1F22)
+                            shape = MaterialTheme.shapes.small,
+                            color = if (ok) {
+                                MaterialTheme.colorScheme.secondaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.errorContainer
+                            }
                         ) {
                             Text(
                                 text = "exit $code · ${runDurationMs}ms",
                                 style = MaterialTheme.typography.labelSmall.copy(
                                     fontFamily = FontFamily.Monospace,
-                                    fontSize = 10.sp
+                                    fontSize = 10.5.sp
                                 ),
-                                color = if (code == 0) Color(0xFF7EE787) else Color(0xFFFF7B72),
-                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                color = if (ok) {
+                                    MaterialTheme.colorScheme.onSecondaryContainer
+                                } else {
+                                    MaterialTheme.colorScheme.onErrorContainer
+                                },
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                             )
                         }
                     }
@@ -502,9 +511,8 @@ fun ScriptRunnerScreen() {
                         LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                     }
                     Surface(
-                        shape = RoundedCornerShape(12.dp),
-                        color = Color(0xFF0D1117),
-                        border = BorderStroke(0.6.dp, Color(0xFF30363D)),
+                        shape = MaterialTheme.shapes.medium,
+                        color = MaterialTheme.colorScheme.surfaceContainerHighest,
                         modifier = Modifier
                             .fillMaxWidth()
                             .heightIn(min = 160.dp, max = 340.dp)
@@ -514,7 +522,7 @@ fun ScriptRunnerScreen() {
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .verticalScroll(rememberScrollState())
-                                    .padding(10.dp)
+                                    .padding(12.dp)
                             ) {
                                 val text = if (runOutputLines.isEmpty() && !isRunning) {
                                     stringResource(R.string.script_runner_no_output)
@@ -526,9 +534,9 @@ fun ScriptRunnerScreen() {
                                     style = MaterialTheme.typography.bodySmall.copy(
                                         fontFamily = FontFamily.Monospace,
                                         fontSize = 11.5.sp,
-                                        lineHeight = 15.5.sp
+                                        lineHeight = 16.sp
                                     ),
-                                    color = Color(0xFFE6EDF3)
+                                    color = MaterialTheme.colorScheme.onSurface
                                 )
                             }
                         }
@@ -694,35 +702,23 @@ fun ScriptRunnerScreen() {
                     Surface(
                         shape = MaterialTheme.shapes.large,
                         color = m3CardContainerColor().copy(alpha = CardConfig.cardAlpha),
-                        border = BorderStroke(
-                            0.6.dp,
-                            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
-                        ),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
-                            modifier = Modifier.padding(14.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
                             ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(38.dp)
-                                        .clip(MaterialTheme.shapes.medium)
-                                        .background(MaterialTheme.colorScheme.secondaryContainer),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.TwoTone.Code,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                                        modifier = Modifier.size(20.dp)
-                                    )
-                                }
+                                Icon(
+                                    imageVector = Icons.TwoTone.Code,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.size(22.dp)
+                                )
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
                                         text = script.name,

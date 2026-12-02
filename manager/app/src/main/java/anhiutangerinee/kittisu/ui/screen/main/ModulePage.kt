@@ -421,7 +421,7 @@ fun ModulePage(bottomPadding: Dp) {
             } else {
                 ExtendedFloatingActionButton(
                     modifier = Modifier.padding(bottom = bottomPadding + 5.dp),
-                    shape = MaterialTheme.shapes.extraLarge,
+                    shape = MaterialTheme.shapes.large,
                     containerColor = MaterialTheme.colorScheme.primaryContainer,
                     contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                     onClick = {

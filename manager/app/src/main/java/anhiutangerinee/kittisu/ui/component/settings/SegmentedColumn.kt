@@ -46,9 +46,14 @@ private const val PADDING_HORIZONTAL = 16
 private const val PADDING_VERTICAL = 8
 
 private const val bouncyStiffness = 500f
-private const val bouncyDamping = 0.72f
-private val segmentedFloatSpring = spring<Float>(dampingRatio = bouncyDamping, stiffness = bouncyStiffness)
-private val segmentedDpSpring = spring<Dp>(dampingRatio = androidx.compose.animation.core.Spring.DampingRatioNoBouncy, stiffness = bouncyStiffness)
+private val segmentedFloatSpring = spring<Float>(
+    dampingRatio = androidx.compose.animation.core.Spring.DampingRatioNoBouncy,
+    stiffness = bouncyStiffness
+)
+private val segmentedDpSpring = spring<Dp>(
+    dampingRatio = androidx.compose.animation.core.Spring.DampingRatioNoBouncy,
+    stiffness = bouncyStiffness
+)
 
 @DslMarker
 annotation class SegmentedColumnDsl

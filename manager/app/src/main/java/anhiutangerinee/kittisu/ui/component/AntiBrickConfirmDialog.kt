@@ -1,27 +1,23 @@
 package anhiutangerinee.kittisu.ui.component
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.twotone.GppBad
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -30,10 +26,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -104,12 +98,12 @@ fun AntiBrickConfirmDialog(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(6.dp)
-                        .clip(RoundedCornerShape(3.dp))
+                        .clip(MaterialTheme.shapes.extraSmall)
                 )
 
                 Surface(
-                    shape = RoundedCornerShape(12.dp),
-                    color = Color(0xFF0D1117),
+                    shape = MaterialTheme.shapes.medium,
+                    color = MaterialTheme.colorScheme.surfaceContainerHighest,
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(max = 220.dp)
@@ -117,32 +111,32 @@ fun AntiBrickConfirmDialog(
                     Column(
                         modifier = Modifier
                             .verticalScroll(rememberScrollState())
-                            .padding(10.dp),
+                            .padding(12.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         findings.take(12).forEachIndexed { idx, finding ->
                             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                 Text(
                                     text = "${idx + 1}. [${finding.source}:L${finding.lineNumber}] ${finding.reason}",
-                                    color = Color(0xFFF87171),
+                                    color = MaterialTheme.colorScheme.error,
                                     fontFamily = FontFamily.Monospace,
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.SemiBold,
-                                    lineHeight = 14.sp
+                                    lineHeight = 15.sp
                                 )
                                 Text(
                                     text = "> ${finding.snippet}",
-                                    color = Color(0xFFE5E7EB),
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     fontFamily = FontFamily.Monospace,
                                     fontSize = 11.sp,
-                                    lineHeight = 14.sp
+                                    lineHeight = 15.sp
                                 )
                             }
                         }
                         if (findings.size > 12) {
                             Text(
                                 text = "... +${findings.size - 12} more",
-                                color = Color(0xFFFACC15),
+                                color = MaterialTheme.colorScheme.tertiary,
                                 fontFamily = FontFamily.Monospace,
                                 fontSize = 11.sp
                             )
@@ -163,7 +157,7 @@ fun AntiBrickConfirmDialog(
             }
         },
         dismissButton = {
-            OutlinedButton(onClick = { onTimeoutOrCancel(false) }) {
+            FilledTonalButton(onClick = { onTimeoutOrCancel(false) }) {
                 Text(stringResource(R.string.anti_brick_stop))
             }
         }
