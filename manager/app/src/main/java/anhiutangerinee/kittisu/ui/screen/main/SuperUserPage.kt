@@ -6,13 +6,18 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -111,6 +116,7 @@ import coil.request.ImageRequest
 import anhiutangerinee.kittisu.Natives
 import anhiutangerinee.kittisu.R
 import anhiutangerinee.kittisu.ksuApp
+import anhiutangerinee.kittisu.ui.activity.component.LocalBottomBarVisible
 import anhiutangerinee.kittisu.ui.component.EmptyState
 import anhiutangerinee.kittisu.ui.component.FabMenuPresets
 import anhiutangerinee.kittisu.ui.component.SearchAppBar
@@ -361,47 +367,76 @@ private fun SuperUserFab(
     scope: CoroutineScope,
     bottomPadding: Dp
 ) {
-    VerticalExpandableFab(
-        modifier = Modifier.padding(bottom = bottomPadding + 5.dp),
-        menuItems = if (viewModel.showBatchActions && viewModel.selectedApps.isNotEmpty()) {
-            FabMenuPresets.getBatchActionMenuItems(
-                onCancel = {
-                    viewModel.selectedApps = emptySet()
-                    viewModel.showBatchActions = false
-                },
-                onDeny = { scope.launch { viewModel.updateBatchPermissions(false) } },
-                onAllow = { scope.launch { viewModel.updateBatchPermissions(true) } },
-                onUnmountModules = {
-                    scope.launch { viewModel.updateBatchPermissions(
-                        allowSu = false,
-                        umountModules = true
-                    ) }
-                },
-                onDisableUnmount = {
-                    scope.launch { viewModel.updateBatchPermissions(
-                        allowSu = false,
-                        umountModules = false
-                    ) }
-                }
-            )
-        } else {
-            FabMenuPresets.getScrollMenuItems(
-                onScrollToTop = { scope.launch { listState.animateScrollToItem(0) } },
-                onScrollToBottom = {
-                    scope.launch {
-                        val lastIndex = filteredAndSortedAppGroups.size - 1
-                        if (lastIndex >= 0) listState.animateScrollToItem(lastIndex)
-                    }
-                }
-            )
+    val isBakaSu = anhiutangerinee.kittisu.ui.theme.ThemeConfig.isBakaSuTheme
+    val bottomBarVisible = LocalBottomBarVisible.current
+    val isBatchMode = viewModel.showBatchActions && viewModel.selectedApps.isNotEmpty()
+    val fabVisible = isBakaSu || isBatchMode || bottomBarVisible
+    val animatedBottomPadding by animateDpAsState(
+        targetValue = when {
+            isBakaSu -> bottomPadding + 5.dp
+            bottomBarVisible -> (bottomPadding - 12.dp).coerceAtLeast(0.dp)
+            else -> 16.dp
         },
-        mainButtonIcon = if (viewModel.showBatchActions && viewModel.selectedApps.isNotEmpty()) {
-            Icons.TwoTone.GridView
-        } else {
-            Icons.TwoTone.Add
-        },
-        mainButtonExpandedIcon = Icons.TwoTone.Close
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioNoBouncy,
+            stiffness = Spring.StiffnessMediumLow
+        ),
+        label = "superUserFabBottomPadding"
     )
+
+    AnimatedVisibility(
+        visible = fabVisible,
+        enter = slideInVertically(
+            initialOffsetY = { it },
+            animationSpec = spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMediumLow)
+        ) + fadeIn(animationSpec = spring(stiffness = Spring.StiffnessMediumLow)) + scaleIn(initialScale = 0.88f),
+        exit = slideOutVertically(
+            targetOffsetY = { it },
+            animationSpec = spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMedium)
+        ) + fadeOut(animationSpec = spring(stiffness = Spring.StiffnessMedium)) + scaleOut(targetScale = 0.88f)
+    ) {
+        VerticalExpandableFab(
+            modifier = Modifier.padding(bottom = animatedBottomPadding),
+            menuItems = if (isBatchMode) {
+                FabMenuPresets.getBatchActionMenuItems(
+                    onCancel = {
+                        viewModel.selectedApps = emptySet()
+                        viewModel.showBatchActions = false
+                    },
+                    onDeny = { scope.launch { viewModel.updateBatchPermissions(false) } },
+                    onAllow = { scope.launch { viewModel.updateBatchPermissions(true) } },
+                    onUnmountModules = {
+                        scope.launch { viewModel.updateBatchPermissions(
+                            allowSu = false,
+                            umountModules = true
+                        ) }
+                    },
+                    onDisableUnmount = {
+                        scope.launch { viewModel.updateBatchPermissions(
+                            allowSu = false,
+                            umountModules = false
+                        ) }
+                    }
+                )
+            } else {
+                FabMenuPresets.getScrollMenuItems(
+                    onScrollToTop = { scope.launch { listState.animateScrollToItem(0) } },
+                    onScrollToBottom = {
+                        scope.launch {
+                            val lastIndex = filteredAndSortedAppGroups.size - 1
+                            if (lastIndex >= 0) listState.animateScrollToItem(lastIndex)
+                        }
+                    }
+                )
+            },
+            mainButtonIcon = if (isBatchMode) {
+                Icons.TwoTone.GridView
+            } else {
+                Icons.TwoTone.Add
+            },
+            mainButtonExpandedIcon = Icons.TwoTone.Close
+        )
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)

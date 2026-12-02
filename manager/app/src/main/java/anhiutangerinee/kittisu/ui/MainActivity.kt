@@ -85,6 +85,7 @@ import anhiutangerinee.kittisu.ui.activity.PermissionRequestInterface
 import anhiutangerinee.kittisu.ui.activity.component.BakaSuBottomNavigationBar
 import anhiutangerinee.kittisu.ui.activity.component.BottomBar
 import anhiutangerinee.kittisu.ui.activity.component.BottomBarHeight
+import anhiutangerinee.kittisu.ui.activity.component.LocalBottomBarVisible
 import anhiutangerinee.kittisu.ui.activity.component.NavigationBar
 import anhiutangerinee.kittisu.ui.activity.util.ThemeChangeContentObserver
 import anhiutangerinee.kittisu.ui.activity.util.ThemeUtils
@@ -857,6 +858,10 @@ fun MainScreen() {
     val scrollOffset = remember { mutableFloatStateOf(0f) }
     val previousScrollOffset = remember { mutableFloatStateOf(0f) }
     var userScrollEnabled by remember { mutableStateOf(true) }
+
+    LaunchedEffect(pagerState.currentPage) {
+        isScrollingDown.value = false
+    }
     var animating by remember { mutableStateOf(false) }
     var animateJob by remember { mutableStateOf<Job?>(null) }
     var lastRequestedPage by remember { mutableIntStateOf(pagerState.currentPage) }
@@ -964,6 +969,7 @@ fun MainScreen() {
                                 CompositionLocalProvider(
                                     LocalSnackbarHost provides snackBarHostState,
                                     LocalBlurState provides rememberMaterial3BlurBackdrop(ThemeConfig.isEnableBlur),
+                                    LocalBottomBarVisible provides true,
                                 ) {
                                     val destination = pages[pageIndex]
                                     destination.direction(innerPadding.calculateBottomPadding())
@@ -999,6 +1005,7 @@ fun MainScreen() {
                                 CompositionLocalProvider(
                                     LocalSnackbarHost provides snackBarHostState,
                                     LocalBlurState provides rememberMaterial3BlurBackdrop(ThemeConfig.isEnableBlur),
+                                    LocalBottomBarVisible provides showBottomBar,
                                 ) {
                                     val destination = pages[pageIndex]
                                     destination.direction(

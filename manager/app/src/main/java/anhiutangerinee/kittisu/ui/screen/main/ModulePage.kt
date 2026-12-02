@@ -15,10 +15,16 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -86,6 +92,7 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SmallExtendedFloatingActionButton
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
@@ -102,6 +109,7 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -121,6 +129,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.FixedScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -141,6 +150,7 @@ import com.kyant.capsule.ContinuousRoundedRectangle
 import anhiutangerinee.kittisu.Natives
 import anhiutangerinee.kittisu.R
 import anhiutangerinee.kittisu.ksuApp
+import anhiutangerinee.kittisu.ui.activity.component.LocalBottomBarVisible
 import anhiutangerinee.kittisu.ui.component.EmptyState
 import anhiutangerinee.kittisu.ui.component.ConfirmResult
 import anhiutangerinee.kittisu.ui.component.InstallConfirmationDialog
@@ -420,27 +430,71 @@ fun ModulePage(bottomPadding: Dp) {
                     }
                 )
             } else {
-                FloatingActionButton(
-                    modifier = Modifier.padding(bottom = (bottomPadding - 12.dp).coerceAtLeast(0.dp)),
-                    shape = MaterialTheme.shapes.large,
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                    elevation = FloatingActionButtonDefaults.elevation(
-                        defaultElevation = 2.dp,
-                        pressedElevation = 4.dp
-                    ),
-                    onClick = {
-                        selectZipLauncher.launch(
-                            Intent(Intent.ACTION_GET_CONTENT).apply {
-                                type = "application/zip"
-                                putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
-                            }
-                        )
+                val bottomBarVisible = LocalBottomBarVisible.current
+                val threshold = with(LocalDensity.current) { 80.dp.toPx() }
+                val fabExpanded by remember {
+                    var lastIndex = 0
+                    var lastOffset = 0
+                    var scrollDelta = 0f
+                    var expanded = true
+                    derivedStateOf {
+                        val currentIndex = listState.firstVisibleItemIndex
+                        val currentOffset = listState.firstVisibleItemScrollOffset
+                        val delta = when {
+                            currentIndex == lastIndex -> (currentOffset - lastOffset).toFloat()
+                            currentIndex > lastIndex -> 80f
+                            else -> -80f
+                        }
+                        scrollDelta = (scrollDelta + delta).coerceIn(-threshold, threshold)
+                        lastIndex = currentIndex
+                        lastOffset = currentOffset
+                        if (currentIndex == 0 && currentOffset < threshold) {
+                            expanded = true
+                            scrollDelta = 0f
+                        } else if (expanded && scrollDelta >= threshold) {
+                            expanded = false
+                            scrollDelta = 0f
+                        } else if (!expanded && scrollDelta <= -threshold) {
+                            expanded = true
+                            scrollDelta = 0f
+                        }
+                        expanded
                     }
+                }
+
+                AnimatedVisibility(
+                    visible = bottomBarVisible,
+                    enter = slideInVertically(
+                        initialOffsetY = { it },
+                        animationSpec = spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMediumLow)
+                    ) + fadeIn(animationSpec = spring(stiffness = Spring.StiffnessMediumLow)) + scaleIn(initialScale = 0.88f),
+                    exit = slideOutVertically(
+                        targetOffsetY = { it },
+                        animationSpec = spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMedium)
+                    ) + fadeOut(animationSpec = spring(stiffness = Spring.StiffnessMedium)) + scaleOut(targetScale = 0.88f)
                 ) {
-                    Icon(
-                        painter = painterResource(id = R.drawable.package_import),
-                        contentDescription = stringResource(R.string.install)
+                    SmallExtendedFloatingActionButton(
+                        modifier = Modifier.padding(bottom = (bottomPadding - 12.dp).coerceAtLeast(0.dp)),
+                        expanded = fabExpanded,
+                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                        onClick = {
+                            selectZipLauncher.launch(
+                                Intent(Intent.ACTION_GET_CONTENT).apply {
+                                    type = "application/zip"
+                                    putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+                                }
+                            )
+                        },
+                        icon = {
+                            Icon(
+                                painter = painterResource(id = R.drawable.package_import),
+                                contentDescription = stringResource(R.string.install)
+                            )
+                        },
+                        text = {
+                            Text(text = stringResource(R.string.install))
+                        }
                     )
                 }
             }
