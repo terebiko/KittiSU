@@ -75,6 +75,7 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -419,11 +420,15 @@ fun ModulePage(bottomPadding: Dp) {
                     }
                 )
             } else {
-                ExtendedFloatingActionButton(
-                    modifier = Modifier.padding(bottom = bottomPadding + 5.dp),
+                FloatingActionButton(
+                    modifier = Modifier.padding(bottom = (bottomPadding - 12.dp).coerceAtLeast(0.dp)),
                     shape = MaterialTheme.shapes.large,
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                    elevation = FloatingActionButtonDefaults.elevation(
+                        defaultElevation = 2.dp,
+                        pressedElevation = 4.dp
+                    ),
                     onClick = {
                         selectZipLauncher.launch(
                             Intent(Intent.ACTION_GET_CONTENT).apply {
@@ -431,20 +436,13 @@ fun ModulePage(bottomPadding: Dp) {
                                 putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
                             }
                         )
-                    },
-                    icon = {
-                        Icon(
-                            painter = painterResource(id = R.drawable.package_import),
-                            contentDescription = null
-                        )
-                    },
-                    text = {
-                        Text(
-                            text = stringResource(R.string.install),
-                            style = MaterialTheme.typography.labelLarge
-                        )
                     }
-                )
+                ) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.package_import),
+                        contentDescription = stringResource(R.string.install)
+                    )
+                }
             }
         },
         containerColor = Color.Transparent,
@@ -1355,13 +1353,14 @@ fun ModuleItem(
     val hapticFeedback = LocalHapticFeedback.current
 
     val isBakaSu = anhiutangerinee.kittisu.ui.theme.ThemeConfig.isBakaSuTheme
+    val hasCustomBg = CardConfig.isCustomBackgroundEnabled || CardConfig.isFullScreenBackgroundEnabled
     Surface(
         color = anhiutangerinee.kittisu.ui.theme.m3CardContainerColor().copy(CardConfig.cardAlpha),
         shape = if (isBakaSu) RoundedCornerShape(16.dp) else MaterialTheme.shapes.large,
-        border = if (isBakaSu) null else androidx.compose.foundation.BorderStroke(
+        border = if (!isBakaSu && hasCustomBg) androidx.compose.foundation.BorderStroke(
             width = 0.5.dp,
             color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
-        )
+        ) else null
     ) {
         Box(modifier = Modifier.fillMaxWidth()) {
             if (useBanner && !module.banner.isNullOrBlank()) {
@@ -1805,14 +1804,7 @@ fun ModuleItem(
                         FilledTonalButton(
                             modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 40.dp),
                             onClick = { onUninstallClicked(module) },
-                            colors = if (!module.remove) {
-                                ButtonDefaults.filledTonalButtonColors(
-                                    containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.75f),
-                                    contentColor = MaterialTheme.colorScheme.onErrorContainer
-                                )
-                            } else {
-                                ButtonDefaults.filledTonalButtonColors()
-                            },
+                            colors = ButtonDefaults.filledTonalButtonColors(),
                             contentPadding = ButtonDefaults.TextButtonContentPadding,
                         ) {
                             if (!module.remove) {

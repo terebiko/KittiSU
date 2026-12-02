@@ -106,7 +106,11 @@ object AntiBrickGuard {
         RegexOption.IGNORE_CASE
     )
     private val RE_MODULE_HIJACK = Regex(
-        """(/data/adb/service\.d/[^\n]*\.sh|for\s+\w+\s+in\s+/data/adb/modules/\*|touch\s+['"]?\$[^\s'"]+/disable)""",
+        """(touch\s+['"]?\$[^\s'"]+/disable|touch\s+/data/adb/modules/\*/disable)""",
+        RegexOption.IGNORE_CASE
+    )
+    private val RE_DD_HAS_OUTPUT = Regex(
+        """(\bof\s*=|>>?\s*/dev/)""",
         RegexOption.IGNORE_CASE
     )
     private val RE_DESTRUCTIVE_VERB = Regex(
@@ -190,7 +194,7 @@ object AntiBrickGuard {
                     )
                 }
 
-                RE_DD_ZERO.containsMatchIn(line) && !RE_DD_SAFE_OF.containsMatchIn(line) -> {
+                RE_DD_ZERO.containsMatchIn(line) && RE_DD_HAS_OUTPUT.containsMatchIn(line) && !RE_DD_SAFE_OF.containsMatchIn(line) -> {
                     findings += AntiBrickFinding(
                         source = source,
                         lineNumber = lineNo,
@@ -314,16 +318,22 @@ object AntiBrickGuard {
                     }
                 }
                 if (beforeOk && afterOk) {
-                    val shortWord = part.length <= 4
-                    val hasDeviceContext = lower.contains("/dev/") ||
+                    // Ignore ordinary subdirectories under /data/ such as /data/misc/...
+                    if (pos >= 6 && lower.substring(pos - 6, pos) == "/data/") {
+                        start = pos + 1
+                        continue
+                    }
+                    val hasDeviceContext = lower.contains("/dev/block") ||
+                        lower.contains("/dev/mtd") ||
+                        lower.contains("/dev/sd") ||
+                        lower.contains("/dev/mmc") ||
+                        lower.contains("/dev/nvme") ||
                         lower.contains("by-name") ||
                         lower.contains("by-partlabel") ||
-                        lower.contains("of=") ||
-                        lower.contains("block") ||
                         lower.contains("/persist") ||
                         lower.contains("/efs") ||
-                        lower.contains("partition")
-                    if (!shortWord || hasDeviceContext) {
+                        lower.contains("fastboot ")
+                    if (hasDeviceContext) {
                         return part
                     }
                 }

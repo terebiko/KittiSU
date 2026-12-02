@@ -939,6 +939,8 @@ Important Note:\n
     <string name="settings_bbg_recommend_summary">Baseband-guard was not detected in your kernel. Integrating vc-teahouse/Baseband-guard when building your kernel blocks raw partition writes at the kernel LSM level and helps prevent bricking.</string>
     <string name="bbg_recommend_open_github">Open GitHub</string>
     <string name="bbg_recommend_dismiss">Dismiss</string>
+    <string name="donate_copy_account">Copy Account</string>
+    <string name="donate_account_copied">Copied account: %1$s</string>
     <string name="anti_brick_dialog_title">Anti-Brick Warning</string>
     <string name="anti_brick_dialog_desc">Dangerous root operation detected in \"%1$s\". Do you REALLY need to run this? Auto-STOP in %2$ds if not confirmed.</string>
     <string name="anti_brick_confirm_run">Run anyway (%1$ds)</string>

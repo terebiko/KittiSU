@@ -67,11 +67,11 @@ import anhiutangerinee.kittisu.ui.theme.m3CardContainerColor
 import kotlin.math.roundToInt
 
 /**
- * Vertical space the floating bottom bar occupies: 64.dp capsule + 14.dp vertical padding
+ * Vertical space the floating bottom bar occupies: 64.dp capsule + 10.dp vertical padding
  * on each side. Pages add this to their scaffold insets so FABs and list content
  * clear the bar instead of sliding underneath it.
  */
-val BottomBarHeight = 92.dp
+val BottomBarHeight = 80.dp
 
 @Composable
 fun BottomBar(
@@ -150,7 +150,7 @@ fun BottomBar(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = horizontalScreenPadding, vertical = 14.dp),
+                    .padding(horizontal = horizontalScreenPadding, vertical = 10.dp),
                 contentAlignment = Alignment.Center
             ) {
                 val hasCustomBg = CardConfig.isCustomBackgroundEnabled || CardConfig.isFullScreenBackgroundEnabled

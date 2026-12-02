@@ -1009,9 +1009,7 @@ fun MainScreen() {
 
                             AnimatedVisibility(
                                 visible = showBottomBar,
-                                modifier = Modifier
-                                    .align(Alignment.BottomCenter)
-                                    .windowInsetsPadding(WindowInsets.navigationBars),
+                                modifier = Modifier.align(Alignment.BottomCenter),
                                 enter = slideInVertically(initialOffsetY = { it }) + fadeIn(),
                                 exit = slideOutVertically(targetOffsetY = { it }) + fadeOut()
                             ) {

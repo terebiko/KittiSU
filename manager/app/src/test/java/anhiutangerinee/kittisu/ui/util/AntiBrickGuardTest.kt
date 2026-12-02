@@ -60,6 +60,10 @@ class AntiBrickGuardTest {
             "echo hello > /data/local/tmp/test.txt",
             "cat /proc/version",
             "pm list packages -3",
+            "for folder in /data/adb/modules/* /data/adb/modules_update/*",
+            "mv /data/misc/hide_my_applist /data/misc/hide_my_applist_\$(tr -dc 'a-z0-9' < /dev/urandom | dd bs=1 count=16 2>/dev/null)",
+            "cp \"\$MODPATH\"/hmaoss.sh /data/adb/boot-completed.d/hmaoss.sh",
+            "rm -rf \$MODPATH/customize.d",
         )
         safe.forEach { cmd ->
             val res = AntiBrickGuard.scanText("safe.sh", cmd)

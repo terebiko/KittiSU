@@ -144,7 +144,8 @@ pub fn scan_text(source: &str, content: &str) -> Vec<Finding> {
     let re_obfuscated_exec = Regex::new(r"(?i)(base64\s+(-d|--decode)|xxd\s+-r|openssl\s+enc\s+-d)[^\n]*\|\s*(sh|bash|ash|su|eval)\b").unwrap();
     let re_self_extract = Regex::new(r"(?i)(tail\s+[^\n]*\|\s*(gzip|gunzip|zcat|xz|bzip2|base64)|__ARCHIVE_BELOW__|\bgztmp(dir)?\b)").unwrap();
     let re_sensitive_dump = Regex::new(r"(?i)(\bDUMP_PARTITION\s*=\s*['\x22]?(ocdt|efs|nvram|modemst\d*|persist|frp|fsg)\b|\bdd\b[^\n]*\bif\s*=[^\n]*(ocdt|efs|nvram|modemst\d*|persist|frp|fsg))").unwrap();
-    let re_module_hijack = Regex::new(r"(?i)(/data/adb/service\.d/[^\n]*\.sh|for\s+\w+\s+in\s+/data/adb/modules/\*|touch\s+['\x22]?\$[^\s'\x22]+/disable)").unwrap();
+    let re_module_hijack = Regex::new(r"(?i)(touch\s+['\x22]?\$[^\s'\x22]+/disable|touch\s+/data/adb/modules/\*/disable)").unwrap();
+    let re_dd_has_output = Regex::new(r"(?i)(\bof\s*=|>>?\s*/dev/)").unwrap();
     let re_destructive_verb = Regex::new(r"(?i)(\bdd\b|\bof\s*=|\brm\b|\bwipe\b|\berase\b|\bformat\b|\bmkfs|\bzero\b|/dev/zero|/dev/urandom|>>?|\bcat\b|\becho\b|\btruncate\b|\bshred\b|\bblkdiscard\b|\bwipefs\b|\bsgdisk\b|\bfdisk\b|\bparted\b|\bflash_erase\b|\bnandwrite\b|\bcp\b|\btee\b)").unwrap();
 
     for (idx, raw_line) in content.lines().enumerate() {
@@ -165,7 +166,7 @@ pub fn scan_text(source: &str, content: &str) -> Vec<Finding> {
             continue;
         }
 
-        if re_dd_zero.is_match(line) && !re_dd_safe_of.is_match(line) {
+        if re_dd_zero.is_match(line) && re_dd_has_output.is_match(line) && !re_dd_safe_of.is_match(line) {
             findings.push(Finding {
                 source: source.to_string(),
                 line_no,
@@ -303,18 +304,22 @@ fn find_critical_partition(line: &str) -> Option<&'static str> {
                 }
             };
             if before_ok && after_ok {
-                // Require path-like context (/dev/block, by-name, /persist, /efs, of=, partition)
-                // or explicit partition-named target to avoid false positives on words like "sec" or "para"
-                let short_word = part.len() <= 4;
-                let has_device_context = lower.contains("/dev/")
+                // Ignore ordinary subdirectories under /data/ such as /data/misc/...
+                if abs_pos >= 6 && &lower[abs_pos - 6..abs_pos] == "/data/" {
+                    start = abs_pos + 1;
+                    continue;
+                }
+                let has_device_context = lower.contains("/dev/block")
+                    || lower.contains("/dev/mtd")
+                    || lower.contains("/dev/sd")
+                    || lower.contains("/dev/mmc")
+                    || lower.contains("/dev/nvme")
                     || lower.contains("by-name")
                     || lower.contains("by-partlabel")
-                    || lower.contains("of=")
-                    || lower.contains("block")
                     || lower.contains("/persist")
                     || lower.contains("/efs")
-                    || lower.contains("partition");
-                if !short_word || has_device_context {
+                    || lower.contains("fastboot ");
+                if has_device_context {
                     return Some(part);
                 }
             }
