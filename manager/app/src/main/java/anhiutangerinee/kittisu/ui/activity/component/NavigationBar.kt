@@ -94,7 +94,13 @@ fun NavigationBar(
                 if (ThemeConfig.isEnableBlur)
                     Color.Transparent
                 else
-                    MaterialTheme.colorScheme.surfaceContainer.copy(CardConfig.cardAlpha),
+                    MaterialTheme.colorScheme.surfaceContainer.copy(
+                        alpha = if (ThemeConfig.isFullScreenBackgroundEnabled) {
+                            CardConfig.cardAlpha.coerceAtLeast(0.78f)
+                        } else {
+                            CardConfig.cardAlpha
+                        }
+                    ),
             contentColor = MaterialTheme.colorScheme.onSurface,
             modalContainerColor = WideNavigationRailDefaults.colors().modalContainerColor,
             modalScrimColor = WideNavigationRailDefaults.colors().modalScrimColor,

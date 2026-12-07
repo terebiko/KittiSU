@@ -115,20 +115,27 @@ fun BottomBar(
     val animatedSelectedIndex by animateFloatAsState(
         targetValue = (if (isDraggingPill) dragTargetIndex else effectiveSelectedIndex).toFloat(),
         animationSpec = spring(
-            dampingRatio = Spring.DampingRatioNoBouncy,
+            dampingRatio = 0.82f,
             stiffness = 460f
         ),
         label = "bottom_bar_selected_index"
     )
 
-    val pillScale = 1f
+    val pillScale by animateFloatAsState(
+        targetValue = if (isDraggingPill) 0.94f else 1f,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioMediumBouncy,
+            stiffness = Spring.StiffnessMedium
+        ),
+        label = "bottom_bar_pill_scale"
+    )
 
     AnimatedVisibility(
         visible = visible,
         enter = slideInVertically(
             initialOffsetY = { it },
-            animationSpec = spring(dampingRatio = Spring.DampingRatioLowBouncy, stiffness = Spring.StiffnessMediumLow)
-        ) + fadeIn(animationSpec = spring(stiffness = Spring.StiffnessMediumLow)),
+            animationSpec = spring(dampingRatio = 0.84f, stiffness = Spring.StiffnessMedium)
+        ) + fadeIn(animationSpec = spring(stiffness = Spring.StiffnessMedium)),
         exit = slideOutVertically(
             targetOffsetY = { it },
             animationSpec = spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMedium)
@@ -139,17 +146,21 @@ fun BottomBar(
                 .fillMaxWidth()
                 .windowInsetsPadding(androidx.compose.foundation.layout.WindowInsets.navigationBars)
         ) {
+            val isUltraCompact = maxWidth < 310.dp
             val horizontalScreenPadding = when {
                 maxWidth > 600.dp -> 32.dp
                 maxWidth > 400.dp -> 20.dp
+                isUltraCompact -> 8.dp
                 else -> 12.dp
             }
 
+            val minItemWidth = if (isUltraCompact) 44.dp else 54.dp
             val maxAvailableForItems =
                 (maxWidth - horizontalScreenPadding * 2 - containerPadding * 2 - itemSpacing * (destinations.size - 1))
-                    .coerceAtLeast(56.dp * destinations.size)
+                    .coerceAtLeast(minItemWidth * destinations.size)
             val preferredItemWidth = if (destinations.size <= 2) 96.dp else if (destinations.size == 3) 84.dp else 74.dp
             val itemWidth = minOf(preferredItemWidth, maxAvailableForItems / destinations.size)
+            val showLabels = CustomThemeConfig.showBottomBarLabels && !isUltraCompact
             val itemWidthPx = with(density) { itemWidth.toPx() }
             val navBarWidth = (itemWidth * destinations.size) +
                 (itemSpacing * (destinations.size - 1)) +
@@ -255,9 +266,9 @@ fun BottomBar(
                                 Box(
                                     modifier = Modifier
                                         .fillMaxHeight()
-                                        .offset { IntOffset(x = indicatorOffset.roundToInt(), y = 0) }
                                         .width(itemWidth)
                                         .graphicsLayer {
+                                            translationX = indicatorOffset
                                             scaleX = pillScale
                                             scaleY = pillScale
                                         },
@@ -309,9 +320,9 @@ fun BottomBar(
                                             imageVector = if (isSelected) destination.iconSelected else destination.iconNotSelected,
                                             contentDescription = null,
                                             tint = contentTint,
-                                            modifier = Modifier.size(if (CustomThemeConfig.showBottomBarLabels) 22.dp else 25.dp)
+                                            modifier = Modifier.size(if (showLabels) 22.dp else 24.dp)
                                         )
-                                        if (CustomThemeConfig.showBottomBarLabels) {
+                                        if (showLabels) {
                                             Spacer(modifier = Modifier.height(2.dp))
                                             Text(
                                                 text = labelText,

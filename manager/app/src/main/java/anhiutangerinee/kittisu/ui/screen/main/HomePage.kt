@@ -378,7 +378,14 @@ fun HomePage(
         )
     }
 
+    Box(
+        modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.TopCenter
+    ) {
     Scaffold(
+        modifier = Modifier
+            .widthIn(max = 920.dp)
+            .fillMaxSize(),
         topBar = {
             TopBar(
                 viewModel = viewModel,
@@ -417,7 +424,7 @@ fun HomePage(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(top = innerPadding.calculateTopPadding() + 2.dp)
+                    .padding(top = innerPadding.calculateTopPadding() + 14.dp)
                     .nestedScroll(scrollBehavior.nestedScrollConnection)
                     .verticalScroll(scrollState)
                     .padding(
@@ -655,7 +662,7 @@ fun HomePage(
                 }
 
                 // 链接卡片
-                if (!viewModel.isSimpleMode && !viewModel.isHideLinkCard) {
+                if (viewModel.isCoreDataLoaded && !viewModel.isSimpleMode && !viewModel.isHideLinkCard) {
                     if (isBakaSu) {
                         BakaSuDonateCard()
                         BakaSuLearnMoreCard()
@@ -668,6 +675,7 @@ fun HomePage(
                 Spacer(Modifier.height(if (isBakaSu) bottomPadding else bottomPadding + 16.dp))
             }
         }
+    }
     }
 }
 
@@ -1161,6 +1169,11 @@ private fun StatusCard(
     val isSafeMode = remember { Natives.isSafeMode } || anhiutangerinee.kittisu.KernelPatchManager.isSafeMode
     val isLateLoadMode = remember { Natives.isLateLoadMode }
     val machine = remember { Os.uname().machine }
+    val statusContext = LocalContext.current
+    val isHideVersion = remember {
+        statusContext.getSharedPreferences("settings", Context.MODE_PRIVATE)
+            .getBoolean("is_hide_version", false)
+    }
     val isWorking = systemStatus.ksuVersion != null || systemStatus.isKernelPatchActive
 
     // Container role drives the content role: secondaryContainer -> onSecondaryContainer,
@@ -1240,13 +1253,18 @@ private fun StatusCard(
                         "${customBgUri}_$tick"
                     }
                 }
-                coil.compose.AsyncImage(
-                    model = coil.request.ImageRequest.Builder(context)
+                val bgRequest = remember(bgFile, cacheKey) {
+                    coil.request.ImageRequest.Builder(context)
                         .data(bgFile)
-                        .memoryCacheKey(cacheKey)
+                        .size(960, 540)
+                        .precision(coil.size.Precision.INEXACT)
+                        .memoryCacheKey("${cacheKey}_960x540")
                         .diskCacheKey(cacheKey)
-                        .crossfade(true)
-                        .build(),
+                        .crossfade(200)
+                        .build()
+                }
+                coil.compose.AsyncImage(
+                    model = bgRequest,
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.matchParentSize(),
@@ -1368,9 +1386,6 @@ private fun StatusCard(
                                         }
                                     }
                                 }
-                                val isHideVersion = LocalContext.current
-                                    .getSharedPreferences("settings", Context.MODE_PRIVATE)
-                                    .getBoolean("is_hide_version", false)
                                 if (!isHideVersion) {
                                     Spacer(Modifier.height(4.dp))
                                     val versionDisplay = if (systemStatus.isKernelPatchActive) {
@@ -1551,9 +1566,6 @@ private fun StatusCard(
                                     )
                                 }
 
-                                val isHideVersion = LocalContext.current
-                                    .getSharedPreferences("settings", Context.MODE_PRIVATE)
-                                    .getBoolean("is_hide_version", false)
                                 if (!isHideVersion) {
                                     val versionDisplay = if (systemStatus.isKernelPatchActive) {
                                         systemStatus.kernelPatchVersion?.let { "KernelPatch $it" }
@@ -1832,8 +1844,8 @@ fun DonateQrDialog(onDismiss: () -> Unit) {
     ) {
         Surface(
             modifier = Modifier
-                .padding(horizontal = 28.dp, vertical = 24.dp)
-                .widthIn(min = 280.dp, max = 336.dp)
+                .padding(horizontal = 20.dp, vertical = 16.dp)
+                .widthIn(min = 240.dp, max = 336.dp)
                 .fillMaxWidth(),
             shape = MaterialTheme.shapes.extraLarge,
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -1843,6 +1855,7 @@ fun DonateQrDialog(onDismiss: () -> Unit) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
                     .padding(16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -1853,7 +1866,7 @@ fun DonateQrDialog(onDismiss: () -> Unit) {
                     contentScale = ContentScale.Fit,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .heightIn(max = 440.dp)
+                        .heightIn(max = 400.dp)
                         .aspectRatio(948f / 1283f)
                         .clip(MaterialTheme.shapes.large)
                 )
@@ -1869,7 +1882,8 @@ fun DonateQrDialog(onDismiss: () -> Unit) {
                             cm?.setPrimaryClip(ClipData.newPlainText("MoMo Account", accountNumber))
                             haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
                             Toast.makeText(context, copiedMsg, Toast.LENGTH_SHORT).show()
-                        }
+                        },
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
                     ) {
                         Icon(
                             imageVector = Icons.TwoTone.ContentCopy,
@@ -1877,11 +1891,18 @@ fun DonateQrDialog(onDismiss: () -> Unit) {
                             modifier = Modifier.size(16.dp)
                         )
                         Spacer(Modifier.width(6.dp))
-                        Text(stringResource(R.string.donate_copy_account))
+                        Text(
+                            text = stringResource(R.string.donate_copy_account),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
                     }
 
-                    FilledTonalButton(onClick = onDismiss) {
-                        Text(stringResource(R.string.close))
+                    FilledTonalButton(
+                        onClick = onDismiss,
+                        shape = CustomThemeConfig.effectiveButtonShape(),
+                    ) {
+                        Text(stringResource(R.string.close), maxLines = 1)
                     }
                 }
             }

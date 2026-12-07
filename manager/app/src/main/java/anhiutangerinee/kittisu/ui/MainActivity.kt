@@ -622,13 +622,19 @@ class MainActivity : ComponentActivity() {
                                                                 .zIndex(-1f)
                                                         ) {
                                                             val bgBlurDp = CustomThemeConfig.fullScreenBackgroundBlurDp
-                                                            coil.compose.AsyncImage(
-                                                                model = coil.request.ImageRequest.Builder(LocalContext.current)
+                                                            val ctx = LocalContext.current
+                                                            val bgRequest = remember(bgModel, cacheKey) {
+                                                                coil.request.ImageRequest.Builder(ctx)
                                                                     .data(bgModel)
-                                                                    .memoryCacheKey(cacheKey)
+                                                                    .size(1080, 1920)
+                                                                    .precision(coil.size.Precision.INEXACT)
+                                                                    .memoryCacheKey("${cacheKey}_1080x1920")
                                                                     .diskCacheKey(cacheKey)
-                                                                    .crossfade(true)
-                                                                    .build(),
+                                                                    .crossfade(false)
+                                                                    .build()
+                                                            }
+                                                            coil.compose.AsyncImage(
+                                                                model = bgRequest,
                                                                 contentDescription = null,
                                                                 contentScale = ContentScale.Crop,
                                                                 modifier = Modifier
@@ -910,8 +916,8 @@ fun MainScreen() {
                                 pagerState.animateScrollToPage(
                                     page = page,
                                     animationSpec = androidx.compose.animation.core.spring(
-                                        dampingRatio = androidx.compose.animation.core.Spring.DampingRatioNoBouncy,
-                                        stiffness = 450f
+                                        dampingRatio = 0.88f,
+                                        stiffness = 420f
                                     )
                                 )
                             }
@@ -975,7 +981,7 @@ fun MainScreen() {
                             HorizontalPager(
                                 modifier = Modifier.fillMaxSize(),
                                 state = pagerState,
-                                beyondViewportPageCount = 0,
+                                beyondViewportPageCount = 1,
                                 userScrollEnabled = userScrollEnabled,
                             ) { pageIndex ->
                                 if (pages.isEmpty()) return@HorizontalPager
@@ -1011,7 +1017,7 @@ fun MainScreen() {
                                     .blurSource()
                                     .nestedScroll(bottomBarScrollConnection),
                                 state = pagerState,
-                                beyondViewportPageCount = 0,
+                                beyondViewportPageCount = 1,
                                 userScrollEnabled = userScrollEnabled,
                             ) { pageIndex ->
                                 if (pages.isEmpty()) return@HorizontalPager
@@ -1029,16 +1035,12 @@ fun MainScreen() {
                                 }
                             }
 
-                            AnimatedVisibility(
-                                visible = showBottomBar,
-                                modifier = Modifier.align(Alignment.BottomCenter),
-                                enter = slideInVertically(initialOffsetY = { it }) + fadeIn(),
-                                exit = slideOutVertically(targetOffsetY = { it }) + fadeOut()
-                            ) {
+                            Box(modifier = Modifier.align(Alignment.BottomCenter)) {
                                 BottomBar(
                                     destinations = pages,
                                     selectedPage = uiSelectedPage,
-                                    onPageChange = handlePageChange
+                                    onPageChange = handlePageChange,
+                                    visible = showBottomBar,
                                 )
                             }
                         }
@@ -1052,7 +1054,7 @@ fun MainScreen() {
                             .fillMaxSize()
                             .blurSource(),
                         state = pagerState,
-                        beyondViewportPageCount = 0,
+                        beyondViewportPageCount = 1,
                         userScrollEnabled = userScrollEnabled,
                     ) { pageIndex ->
                         if (pages.isEmpty()) return@HorizontalPager

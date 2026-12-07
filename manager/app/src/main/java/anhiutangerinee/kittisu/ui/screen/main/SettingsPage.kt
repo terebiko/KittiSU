@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.add
@@ -181,7 +182,14 @@ fun SettingsPage(bottomPadding: Dp) {
     val context = LocalContext.current
     val prefs = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
 
+    androidx.compose.foundation.layout.Box(
+        modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.TopCenter
+    ) {
     Scaffold(
+        modifier = Modifier
+            .widthIn(max = 920.dp)
+            .fillMaxSize(),
         topBar = {
             TopBar(scrollBehavior = scrollBehavior)
         },
@@ -1123,6 +1131,7 @@ fun SettingsPage(bottomPadding: Dp) {
                 )
             }
         }
+    }
     }
 }
 
