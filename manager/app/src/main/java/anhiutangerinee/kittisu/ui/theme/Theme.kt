@@ -562,7 +562,7 @@ fun KernelSUTheme(
         MaterialExpressiveTheme(
             colorScheme = colorScheme,
             motionScheme = motionScheme,
-            shapes = if (ThemeConfig.isBakaSuTheme) androidx.compose.material3.Shapes() else AppShapes,
+            shapes = CustomThemeConfig.effectiveShapes(),
             typography = typography
         ) {
             MonetColorsProvider.UpdateCss()
@@ -608,6 +608,7 @@ private fun ThemeInitializer(context: Context, systemIsDark: Boolean) {
             ThemeManager.loadDynamicColorState(context)
             ThemeManager.loadDynamicColorSpec(context)
             ThemeManager.loadDynamicPaletteStyle(context)
+            CustomThemeConfig.load(context)
             CardConfig.load(context)
             BackgroundManager.loadFullScreenBackground(context)
 
@@ -947,6 +948,7 @@ private fun rememberColorScheme(
     darkTheme: Boolean,
     dynamicColor: Boolean
 ): ColorScheme {
+    val customSeed = CustomThemeConfig.customSeedColorArgb
     val seedColor = when {
         dynamicColor && ThemeConfig.isUseBackgroundSeedColor && backgroundSeedColor != 0 -> {
             backgroundSeedColor
@@ -955,6 +957,7 @@ private fun rememberColorScheme(
             colorResource(id = R.color.system_accent1_500).toArgb()
         }
         dynamicColor -> ThemeConfig.monetCompatSeedColor
+        customSeed != 0 -> customSeed
         else -> ThemeConfig.currentTheme.primaryLight.toArgb()
     }
 

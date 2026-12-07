@@ -51,6 +51,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.paint
 import androidx.compose.ui.geometry.Offset
@@ -127,6 +128,7 @@ import anhiutangerinee.kittisu.ui.screen.modulePreset.ModulePresetEditorScreen
 import anhiutangerinee.kittisu.ui.screen.modulePreset.ModulePresetSourcesScreen
 import anhiutangerinee.kittisu.ui.screen.modulePreset.ModulePresetsScreen
 import anhiutangerinee.kittisu.ui.screen.susfs.SuSFSConfigScreen
+import anhiutangerinee.kittisu.ui.theme.CustomThemeConfig
 import anhiutangerinee.kittisu.ui.theme.KernelSUTheme
 import anhiutangerinee.kittisu.ui.theme.ThemeConfig
 import anhiutangerinee.kittisu.ui.theme.blurSource
@@ -616,6 +618,7 @@ class MainActivity : ComponentActivity() {
                                                                 .fillMaxSize()
                                                                 .zIndex(-1f)
                                                         ) {
+                                                            val bgBlurDp = CustomThemeConfig.fullScreenBackgroundBlurDp
                                                             coil.compose.AsyncImage(
                                                                 model = coil.request.ImageRequest.Builder(LocalContext.current)
                                                                     .data(bgModel)
@@ -625,7 +628,15 @@ class MainActivity : ComponentActivity() {
                                                                     .build(),
                                                                 contentDescription = null,
                                                                 contentScale = ContentScale.Crop,
-                                                                modifier = Modifier.fillMaxSize()
+                                                                modifier = Modifier
+                                                                    .fillMaxSize()
+                                                                    .then(
+                                                                        if (bgBlurDp > 0.5f && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                                                                            Modifier.blur(bgBlurDp.dp)
+                                                                        } else {
+                                                                            Modifier
+                                                                        }
+                                                                    )
                                                             )
                                                             Box(
                                                                 modifier = Modifier

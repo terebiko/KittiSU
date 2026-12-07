@@ -62,6 +62,7 @@ import androidx.compose.material.icons.twotone.Key
 import androidx.compose.material.icons.twotone.Link
 import androidx.compose.material.icons.twotone.LocalPolice
 import androidx.compose.material.icons.twotone.Memory
+import androidx.compose.material.icons.twotone.MusicNote
 import androidx.compose.material.icons.twotone.PhoneAndroid
 import androidx.compose.material.icons.twotone.PowerSettingsNew
 import androidx.compose.material.icons.twotone.Security
@@ -167,6 +168,7 @@ import anhiutangerinee.kittisu.ui.navigation.Route
 import anhiutangerinee.kittisu.ui.screen.LabelText
 import anhiutangerinee.kittisu.ui.theme.CardConfig
 import anhiutangerinee.kittisu.ui.theme.CardConfig.cardElevation
+import anhiutangerinee.kittisu.ui.theme.CustomThemeConfig
 import anhiutangerinee.kittisu.ui.theme.ThemeConfig
 import anhiutangerinee.kittisu.ui.theme.blurEffect
 import anhiutangerinee.kittisu.ui.theme.blurSource
@@ -393,6 +395,20 @@ fun HomePage(
                             onClickInstallApd = onClickInstallApdAction,
                             onClickJailbreak = onClickJailbreakAction
                         )
+
+                        // Display-only BGM card (no playback — visual theme badge)
+                        val bgmTitle = CustomThemeConfig.displayBgmTitle()
+                        if (CustomThemeConfig.bgmEnabled &&
+                            CustomThemeConfig.showBgmIndicator &&
+                            bgmTitle.isNotBlank()
+                        ) {
+                            ThemeBgmDisplayBanner(
+                                trackTitle = bgmTitle,
+                                themeName = CustomThemeConfig.activeThemeName,
+                                looping = CustomThemeConfig.bgmLooping,
+                                volumePercent = (CustomThemeConfig.bgmVolume * 100f).toInt(),
+                            )
+                        }
                     }
 
                     if (viewModel.systemStatus.requireNewKernel) {
@@ -546,7 +562,7 @@ fun HomePage(
                             isHideZygiskImplement = viewModel.isHideZygiskImplement,
                             isHideMetaModuleImplement = viewModel.isHideMetaModuleImplement,
                         )
-                    } else {
+                    } else if (CustomThemeConfig.showInfoCard) {
                         InfoCard(
                             systemInfo = viewModel.systemInfo,
                             isSimpleMode = viewModel.isSimpleMode,
@@ -563,8 +579,8 @@ fun HomePage(
                         BakaSuDonateCard()
                         BakaSuLearnMoreCard()
                     } else {
-                        DonateCard()
-                        LearnMoreCard()
+                        if (CustomThemeConfig.showDonateCard) DonateCard()
+                        if (CustomThemeConfig.showLearnMoreCard) LearnMoreCard()
                     }
                 }
 
@@ -976,7 +992,7 @@ private fun TopBar(
                 )
             }
         },
-        subtitle = if (isBakaSu) null else {
+        subtitle = if (isBakaSu || !CustomThemeConfig.showHomeSubtitle) null else {
             {
                 if (viewModel.isExtendedDataLoaded) {
                     Text(
@@ -1341,72 +1357,76 @@ private fun StatusCard(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Surface(
-                            modifier = Modifier.size(48.dp),
-                            shape = MaterialTheme.shapes.large,
-                            color = badgeContainerColor,
-                            border = badgeBorder
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(
-                                    imageVector = statusIcon,
-                                    contentDescription = null,
-                                    tint = statusOnContainer,
-                                    modifier = Modifier.size(24.dp)
-                                )
+                        if (CustomThemeConfig.showWorkingCardIcon) {
+                            Surface(
+                                modifier = Modifier.size(48.dp),
+                                shape = MaterialTheme.shapes.large,
+                                color = badgeContainerColor,
+                                border = badgeBorder
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(
+                                        imageVector = statusIcon,
+                                        contentDescription = null,
+                                        tint = statusOnContainer,
+                                        modifier = Modifier.size(24.dp)
+                                    )
+                                }
                             }
-                        }
 
-                        Spacer(Modifier.width(12.dp))
+                            Spacer(Modifier.width(12.dp))
+                        }
 
                         Row(
                             modifier = Modifier.weight(1f),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
-                            if (isWorking) {
-                                val workingModeSurfaceText = when {
-                                    systemStatus.isKernelPatchActive -> "KernelPatch"
-                                    systemStatus.lkmMode == true -> "LKM"
-                                    else -> "Built-in"
-                                }
-                                LabelText(
-                                    label = workingModeSurfaceText,
-                                    containerColor = badgeContainerColor,
-                                    contentColor = statusOnContainer,
-                                    border = badgeBorder
-                                )
-                                if (systemStatus.isKernelPatchActive) {
+                            if (CustomThemeConfig.showWorkingCardMode) {
+                                if (isWorking) {
+                                    val workingModeSurfaceText = when {
+                                        systemStatus.isKernelPatchActive -> "KernelPatch"
+                                        systemStatus.lkmMode == true -> "LKM"
+                                        else -> "Built-in"
+                                    }
                                     LabelText(
-                                        label = "APatch",
+                                        label = workingModeSurfaceText,
+                                        containerColor = badgeContainerColor,
+                                        contentColor = statusOnContainer,
+                                        border = badgeBorder
+                                    )
+                                    if (systemStatus.isKernelPatchActive) {
+                                        LabelText(
+                                            label = "APatch",
+                                            containerColor = badgeContainerColor,
+                                            contentColor = statusOnContainer,
+                                            border = badgeBorder
+                                        )
+                                    }
+                                    if (isLateLoadMode) {
+                                        LabelText(
+                                            label = stringResource(id = R.string.jailbreak_mode),
+                                            containerColor = badgeContainerColor,
+                                            contentColor = statusOnContainer,
+                                            border = badgeBorder
+                                        )
+                                    }
+                                    if (machine != "aarch64") {
+                                        LabelText(
+                                            label = machine,
+                                            containerColor = badgeContainerColor,
+                                            contentColor = statusOnContainer,
+                                            border = badgeBorder
+                                        )
+                                    }
+                                } else {
+                                    LabelText(
+                                        label = if (systemStatus.kernelVersion.isGKI()) "GKI 5.10+" else "Boot Patch",
                                         containerColor = badgeContainerColor,
                                         contentColor = statusOnContainer,
                                         border = badgeBorder
                                     )
                                 }
-                                if (isLateLoadMode) {
-                                    LabelText(
-                                        label = stringResource(id = R.string.jailbreak_mode),
-                                        containerColor = badgeContainerColor,
-                                        contentColor = statusOnContainer,
-                                        border = badgeBorder
-                                    )
-                                }
-                                if (machine != "aarch64") {
-                                    LabelText(
-                                        label = machine,
-                                        containerColor = badgeContainerColor,
-                                        contentColor = statusOnContainer,
-                                        border = badgeBorder
-                                    )
-                                }
-                            } else {
-                                LabelText(
-                                    label = if (systemStatus.kernelVersion.isGKI()) "GKI 5.10+" else "Boot Patch",
-                                    containerColor = badgeContainerColor,
-                                    contentColor = statusOnContainer,
-                                    border = badgeBorder
-                                )
                             }
                         }
 
@@ -1432,14 +1452,16 @@ private fun StatusCard(
                                 } else {
                                     stringResource(id = R.string.home_working)
                                 }
-                                Text(
-                                    text = workingModeText,
-                                    style = MaterialTheme.typography.headlineMedium.copy(
-                                        shadow = customBgTextShadow
-                                    ),
-                                    color = statusOnContainer,
-                                    fontWeight = FontWeight.Bold
-                                )
+                                if (CustomThemeConfig.showWorkingCardText) {
+                                    Text(
+                                        text = workingModeText,
+                                        style = MaterialTheme.typography.headlineMedium.copy(
+                                            shadow = customBgTextShadow
+                                        ),
+                                        color = statusOnContainer,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
 
                                 val isHideVersion = LocalContext.current
                                     .getSharedPreferences("settings", Context.MODE_PRIVATE)
@@ -1526,6 +1548,7 @@ private fun StatusCard(
                                 ) {
                                     Button(
                                         onClick = onClickInstall,
+                                        shape = CustomThemeConfig.effectiveButtonShape(),
                                         colors = ButtonDefaults.buttonColors(
                                             containerColor = if (hasCustomCardBg) {
                                                 MaterialTheme.colorScheme.primaryContainer
@@ -1549,6 +1572,7 @@ private fun StatusCard(
                                     }
                                     FilledTonalButton(
                                         onClick = onClickSuperKey,
+                                        shape = CustomThemeConfig.effectiveButtonShape(),
                                         colors = ButtonDefaults.filledTonalButtonColors(
                                             containerColor = badgeContainerColor,
                                             contentColor = statusOnContainer
@@ -1578,6 +1602,73 @@ private fun StatusCard(
                         }
                     }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ThemeBgmDisplayBanner(
+    trackTitle: String,
+    themeName: String,
+    looping: Boolean,
+    volumePercent: Int,
+) {
+    Surface(
+        shape = MaterialTheme.shapes.large,
+        color = m3CardContainerColor().copy(alpha = CardConfig.cardAlpha),
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Icon(
+                imageVector = Icons.TwoTone.MusicNote,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(20.dp)
+            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = trackTitle,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                val metaSubtitle = buildString {
+                    if (themeName.isNotBlank()) {
+                        append(themeName)
+                        append(" · ")
+                    }
+                    append("${volumePercent}%")
+                    if (looping) append(" · Loop")
+                }
+                Text(
+                    text = metaSubtitle,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Surface(
+                shape = MaterialTheme.shapes.small,
+                color = MaterialTheme.colorScheme.secondaryContainer,
+                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+            ) {
+                Text(
+                    text = "BGM",
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                )
             }
         }
     }

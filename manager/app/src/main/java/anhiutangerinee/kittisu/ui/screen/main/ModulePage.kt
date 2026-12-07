@@ -473,11 +473,17 @@ fun ModulePage(bottomPadding: Dp) {
                         animationSpec = spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMedium)
                     ) + fadeOut(animationSpec = spring(stiffness = Spring.StiffnessMedium)) + scaleOut(targetScale = 0.88f)
                 ) {
+                    val customBtnArgb = anhiutangerinee.kittisu.ui.theme.CustomThemeConfig.customButtonColorArgb
+                    val fabContainer = if (customBtnArgb != 0) Color(customBtnArgb) else MaterialTheme.colorScheme.secondaryContainer
+                    val fabContent = if (customBtnArgb != 0) {
+                        if (androidx.compose.ui.graphics.Color(customBtnArgb).let { (0.299f * it.red + 0.587f * it.green + 0.114f * it.blue) > 0.55f }) Color(0xFF121212) else Color.White
+                    } else MaterialTheme.colorScheme.onSecondaryContainer
                     SmallExtendedFloatingActionButton(
                         modifier = Modifier.padding(bottom = (bottomPadding - 12.dp).coerceAtLeast(0.dp)),
                         expanded = fabExpanded,
-                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                        shape = anhiutangerinee.kittisu.ui.theme.CustomThemeConfig.effectiveFabShape(),
+                        containerColor = fabContainer,
+                        contentColor = fabContent,
                         onClick = {
                             selectZipLauncher.launch(
                                 Intent(Intent.ACTION_GET_CONTENT).apply {

@@ -64,6 +64,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import anhiutangerinee.kittisu.ui.screen.BottomBarDestination
 import anhiutangerinee.kittisu.ui.theme.CardConfig
+import anhiutangerinee.kittisu.ui.theme.CustomThemeConfig
 import anhiutangerinee.kittisu.ui.theme.m3CardContainerColor
 import kotlin.math.roundToInt
 
@@ -308,22 +309,24 @@ fun BottomBar(
                                             imageVector = if (isSelected) destination.iconSelected else destination.iconNotSelected,
                                             contentDescription = null,
                                             tint = contentTint,
-                                            modifier = Modifier.size(22.dp)
+                                            modifier = Modifier.size(if (CustomThemeConfig.showBottomBarLabels) 22.dp else 25.dp)
                                         )
-                                        Spacer(modifier = Modifier.height(2.dp))
-                                        Text(
-                                            text = labelText,
-                                            style = MaterialTheme.typography.labelSmall.copy(
-                                                fontSize = 11.sp,
-                                                lineHeight = 13.sp,
-                                                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium
-                                            ),
-                                            color = contentTint,
-                                            maxLines = 1,
-                                            softWrap = false,
-                                            overflow = TextOverflow.Ellipsis,
-                                            modifier = Modifier.padding(horizontal = 4.dp)
-                                        )
+                                        if (CustomThemeConfig.showBottomBarLabels) {
+                                            Spacer(modifier = Modifier.height(2.dp))
+                                            Text(
+                                                text = labelText,
+                                                style = MaterialTheme.typography.labelSmall.copy(
+                                                    fontSize = 11.sp,
+                                                    lineHeight = 13.sp,
+                                                    fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium
+                                                ),
+                                                color = contentTint,
+                                                maxLines = 1,
+                                                softWrap = false,
+                                                overflow = TextOverflow.Ellipsis,
+                                                modifier = Modifier.padding(horizontal = 4.dp)
+                                            )
+                                        }
                                     }
                                 }
                             }

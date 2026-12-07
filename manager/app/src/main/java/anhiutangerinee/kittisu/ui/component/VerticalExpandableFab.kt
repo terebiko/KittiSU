@@ -188,11 +188,19 @@ fun VerticalExpandableFab(
             }
         }
 
+        val customBtnArgb = anhiutangerinee.kittisu.ui.theme.CustomThemeConfig.customButtonColorArgb
+        val mainFabShape = anhiutangerinee.kittisu.ui.theme.CustomThemeConfig.effectiveFabShape()
+        val mainFabContainer = if (customBtnArgb != 0) Color(customBtnArgb) else MaterialTheme.colorScheme.primary
+        val mainFabContent = if (customBtnArgb != 0) {
+            if ((0.299f * Color(customBtnArgb).red + 0.587f * Color(customBtnArgb).green + 0.114f * Color(customBtnArgb).blue) > 0.55f) Color(0xFF121212) else Color.White
+        } else MaterialTheme.colorScheme.onPrimary
+
         FloatingActionButton(
             onClick = {
                 onMainButtonClick?.invoke()
                 isExpanded = !isExpanded
             },
+            shape = mainFabShape,
             modifier = Modifier
                 .size(buttonSize)
                 .scale(mainButtonScale),
@@ -201,8 +209,8 @@ fun VerticalExpandableFab(
                 pressedElevation = 8.dp,
                 hoveredElevation = 8.dp
             ),
-            contentColor = MaterialTheme.colorScheme.onPrimary,
-            containerColor = MaterialTheme.colorScheme.primary,
+            contentColor = mainFabContent,
+            containerColor = mainFabContainer,
         ) {
             Icon(
                 imageVector = if (isExpanded) mainButtonExpandedIcon else mainButtonIcon,
