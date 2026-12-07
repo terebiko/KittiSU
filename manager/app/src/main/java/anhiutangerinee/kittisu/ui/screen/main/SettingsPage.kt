@@ -197,6 +197,7 @@ fun SettingsPage(bottomPadding: Dp) {
         val loadingDialog = rememberLoadingDialog()
         var showBottomsheet by remember { mutableStateOf(false) }
         val logSaved = stringResource(R.string.log_saved)
+        val bugreportOpFailed = stringResource(R.string.operation_failed)
         val context = LocalContext.current
         val scope = rememberCoroutineScope()
         val exportBugreportLauncher = rememberLauncherForActivityResult(
@@ -205,13 +206,23 @@ fun SettingsPage(bottomPadding: Dp) {
             if (uri == null) return@rememberLauncherForActivityResult
             scope.launch(Dispatchers.IO) {
                 loadingDialog.show()
-                context.contentResolver.openOutputStream(uri)?.use { output ->
-                    getBugreportFile(context).inputStream().use {
-                        it.copyTo(output)
+                val message = try {
+                    val output = context.contentResolver.openOutputStream(uri)
+                        ?: error("Failed to open output stream for $uri")
+                    output.use { out ->
+                        getBugreportFile(context).inputStream().use { input ->
+                            input.copyTo(out)
+                        }
                     }
+                    logSaved
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    e.message?.let { "$bugreportOpFailed: $it" } ?: bugreportOpFailed
+                } finally {
+                    loadingDialog.hide()
                 }
-                loadingDialog.hide()
-                snackBarHost.showSnackbar(logSaved)
+                snackBarHost.showSnackbar(message)
             }
         }
         val moduleOperationFailed = stringResource(R.string.operation_failed)
