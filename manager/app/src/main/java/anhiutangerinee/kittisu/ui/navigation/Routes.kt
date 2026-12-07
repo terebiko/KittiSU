@@ -134,4 +134,8 @@ sealed interface Route : NavKey, Parcelable {
     @Parcelize
     @Serializable
     data object ScriptRunner : Route
+
+    @Parcelize
+    @Serializable
+    data object Themes : Route
 }

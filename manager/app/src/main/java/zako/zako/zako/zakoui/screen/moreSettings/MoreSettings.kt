@@ -106,6 +106,7 @@ import anhiutangerinee.kittisu.ui.component.settings.SettingsDropdownWidget
 import anhiutangerinee.kittisu.ui.component.settings.SettingsJumpPageWidget
 import anhiutangerinee.kittisu.ui.component.settings.SettingsSwitchWidget
 import anhiutangerinee.kittisu.ui.navigation.LocalNavigator
+import anhiutangerinee.kittisu.ui.navigation.Route
 import anhiutangerinee.kittisu.ui.theme.AppUiTheme
 import anhiutangerinee.kittisu.ui.theme.BackgroundManager
 import anhiutangerinee.kittisu.ui.theme.CardConfig
@@ -474,7 +475,17 @@ private fun AppearanceSettings(
     pickImageLauncher: ManagedActivityResultLauncher<String, Uri?>,
     coroutineScope: CoroutineScope
 ) {
+    val navigator = LocalNavigator.current
     SegmentedColumn(title = stringResource(R.string.appearance_settings)) {
+        item {
+            SettingsJumpPageWidget(
+                icon = Icons.TwoTone.Palette,
+                title = stringResource(R.string.theme_studio_title),
+                description = stringResource(R.string.theme_studio_summary),
+                onClick = { navigator.push(Route.Themes) }
+            )
+        }
+
         item {
             UiThemeSelectorCard()
         }

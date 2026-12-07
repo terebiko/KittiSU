@@ -117,6 +117,7 @@ import anhiutangerinee.kittisu.ui.screen.RootConsoleScreen
 import anhiutangerinee.kittisu.ui.screen.ScriptRunnerScreen
 import anhiutangerinee.kittisu.ui.screen.SulogScreen
 import anhiutangerinee.kittisu.ui.screen.TemplateEditorScreen
+import anhiutangerinee.kittisu.ui.screen.ThemeStudioScreen
 import anhiutangerinee.kittisu.ui.screen.UmountManagerScreen
 import anhiutangerinee.kittisu.ui.screen.DynamicManagerScreen
 import anhiutangerinee.kittisu.ui.screen.about.AboutScreen
@@ -690,6 +691,7 @@ class MainActivity : ComponentActivity() {
                                     entry<Route.Module> { MainScreen() }
                                     entry<Route.Settings> { MainScreen() }
                                     entry<Route.MoreSettings> { MoreSettingsScreen() }
+                                    entry<Route.Themes> { ThemeStudioScreen() }
                                     entry<Route.SuSFSConfig> { SuSFSConfigScreen() }
                                     entry<Route.UmountManager> { UmountManagerScreen() }
                                     entry<Route.DynamicManager> { DynamicManagerScreen() }

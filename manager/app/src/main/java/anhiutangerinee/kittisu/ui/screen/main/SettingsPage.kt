@@ -49,6 +49,7 @@ import androidx.compose.material.icons.twotone.Info
 import androidx.compose.material.icons.twotone.Memory
 import androidx.compose.material.icons.twotone.NewReleases
 import androidx.compose.material.icons.twotone.NotificationsActive
+import androidx.compose.material.icons.twotone.ColorLens
 import androidx.compose.material.icons.twotone.Palette
 import androidx.compose.material.icons.twotone.Policy
 import androidx.compose.material.icons.twotone.RadioButtonChecked
@@ -1029,6 +1030,18 @@ fun SettingsPage(bottomPadding: Dp) {
                                     val chosen = anhiutangerinee.kittisu.ui.theme.AppUiTheme.entries
                                         .getOrElse(index) { anhiutangerinee.kittisu.ui.theme.AppUiTheme.DEFAULT }
                                     anhiutangerinee.kittisu.ui.theme.ThemeManager.saveUiTheme(context, chosen)
+                                }
+                            )
+                        }
+
+                        item {
+                            // Themes & FinaSU Store
+                            SettingsJumpPageWidget(
+                                icon = Icons.TwoTone.ColorLens,
+                                title = stringResource(R.string.theme_studio_title),
+                                description = stringResource(R.string.theme_studio_summary),
+                                onClick = {
+                                    navigator.push(Route.Themes)
                                 }
                             )
                         }
