@@ -317,9 +317,31 @@ object FptThemeService {
                 } else {
                     null
                 }
-                val bgDim = json.optDouble("backgroundDim", 0.2).toFloat().coerceIn(0f, 0.85f)
+                val rawDim = json.optDouble("backgroundDim", 0.2).toFloat()
+                val dualDim = json.optBoolean("isDualBackgroundDimEnabled", false)
+                val effectiveRawDim = if (dualDim) {
+                    val nightDim = json.optDouble("backgroundNightDim", rawDim.toDouble()).toFloat()
+                    val dayDim = json.optDouble("backgroundDayDim", rawDim.toDouble()).toFloat()
+                    if (forceDark == true) nightDim else if (forceDark == false) dayDim else maxOf(nightDim, dayDim)
+                } else {
+                    rawDim
+                }
+                // Keep dark themes over bright anime wallpapers legible by applying a gentle scrim floor.
+                val bgDim = if (forceDark == true) {
+                    effectiveRawDim.coerceIn(0.22f, 0.85f)
+                } else {
+                    effectiveRawDim.coerceIn(0f, 0.85f)
+                }
                 val bgBlurDp = json.optDouble("backgroundBlur", 0.0).toFloat().coerceIn(0f, 25f)
-                val bgOpacity = json.optDouble("backgroundOpacity", 0.82).toFloat().coerceIn(0.15f, 1f)
+                // FinaSU themes often store very low backgroundOpacity (e.g. 0.03..0.25) assuming
+                // native frosted blur layers; map low values onto a crisp readable glass range while
+                // keeping full manual control in Customize Studio.
+                val rawOpacity = json.optDouble("backgroundOpacity", 0.82).toFloat().coerceIn(0f, 1f)
+                val bgOpacity = if (rawOpacity < 0.62f) {
+                    (0.66f + rawOpacity * 0.25f).coerceIn(0.66f, 0.82f)
+                } else {
+                    rawOpacity.coerceIn(0.62f, 0.96f)
+                }
                 val useWallpaperSeed = json.optBoolean("wallpaper_use_color", mainBgSource != null && resolvedSeedArgb == 0)
 
                 // 4. Working card background image

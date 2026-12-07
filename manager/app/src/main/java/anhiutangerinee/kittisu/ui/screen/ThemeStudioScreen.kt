@@ -7,6 +7,9 @@ import android.provider.OpenableColumns
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -29,12 +32,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.twotone.AutoAwesome
@@ -59,10 +65,12 @@ import androidx.compose.material.icons.twotone.Visibility
 import androidx.compose.material.icons.twotone.Wallpaper
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -133,7 +141,8 @@ fun ThemeStudioScreen() {
     val navigator = LocalNavigator.current
     val scope = rememberCoroutineScope()
 
-    var selectedTab by rememberSaveable { mutableIntStateOf(0) }
+    val pagerState = rememberPagerState(initialPage = 0, pageCount = { 3 })
+    val selectedTab = pagerState.currentPage
     var onlineThemes by remember { mutableStateOf<List<FptThemeCodec.RemoteFinaTheme>>(emptyList()) }
     var onlineLoading by remember { mutableStateOf(false) }
     var onlineError by remember { mutableStateOf<String?>(null) }
@@ -557,8 +566,8 @@ fun ThemeStudioScreen() {
     }
 
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
-    val topBarColor = if (ThemeConfig.isFullScreenBackgroundEnabled || ThemeConfig.isEnableBlur) {
-        Color.Transparent
+    val headerSurfaceColor = if (ThemeConfig.isFullScreenBackgroundEnabled || ThemeConfig.isEnableBlur) {
+        MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.82f)
     } else {
         MaterialTheme.colorScheme.surfaceContainer
     }
@@ -570,7 +579,7 @@ fun ThemeStudioScreen() {
                 scrollBehavior = scrollBehavior,
                 title = {
                     Text(
-                        text = stringResource(R.string.theme_studio_title),
+                        text = stringResource(R.string.ui_theme_title),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -601,8 +610,8 @@ fun ThemeStudioScreen() {
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = topBarColor,
-                    scrolledContainerColor = topBarColor,
+                    containerColor = headerSurfaceColor,
+                    scrolledContainerColor = headerSurfaceColor,
                 )
             )
         },
@@ -617,74 +626,116 @@ fun ThemeStudioScreen() {
         ) {
             PrimaryTabRow(
                 selectedTabIndex = selectedTab,
-                containerColor = if (ThemeConfig.isFullScreenBackgroundEnabled) {
-                    MaterialTheme.colorScheme.surfaceContainer.copy(alpha = CardConfig.cardAlpha.coerceAtLeast(0.65f))
-                } else {
-                    MaterialTheme.colorScheme.surfaceContainer
-                }
+                containerColor = headerSurfaceColor,
             ) {
                 Tab(
                     selected = selectedTab == 0,
-                    onClick = { selectedTab = 0 },
-                    text = { Text(stringResource(R.string.theme_tab_store), maxLines = 1) },
+                    onClick = {
+                        scope.launch {
+                            pagerState.animateScrollToPage(
+                                0,
+                                animationSpec = spring(dampingRatio = 0.88f, stiffness = 420f)
+                            )
+                        }
+                    },
+                    text = {
+                        Text(
+                            stringResource(R.string.theme_tab_store),
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    },
                     icon = { Icon(Icons.TwoTone.Storefront, contentDescription = null, modifier = Modifier.size(18.dp)) }
                 )
                 Tab(
                     selected = selectedTab == 1,
                     onClick = {
-                        selectedTab = 1
                         refreshLocal()
+                        scope.launch {
+                            pagerState.animateScrollToPage(
+                                1,
+                                animationSpec = spring(dampingRatio = 0.88f, stiffness = 420f)
+                            )
+                        }
                     },
-                    text = { Text(stringResource(R.string.theme_tab_library), maxLines = 1) },
+                    text = {
+                        Text(
+                            stringResource(R.string.theme_tab_library),
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    },
                     icon = { Icon(Icons.TwoTone.Palette, contentDescription = null, modifier = Modifier.size(18.dp)) }
                 )
                 Tab(
                     selected = selectedTab == 2,
-                    onClick = { selectedTab = 2 },
-                    text = { Text(stringResource(R.string.theme_tab_customize), maxLines = 1) },
+                    onClick = {
+                        scope.launch {
+                            pagerState.animateScrollToPage(
+                                2,
+                                animationSpec = spring(dampingRatio = 0.88f, stiffness = 420f)
+                            )
+                        }
+                    },
+                    text = {
+                        Text(
+                            stringResource(R.string.theme_tab_customize),
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    },
                     icon = { Icon(Icons.TwoTone.Tune, contentDescription = null, modifier = Modifier.size(18.dp)) }
                 )
             }
 
-            when (selectedTab) {
-                0 -> OnlineStoreTab(
-                    themes = onlineThemes,
-                    localThemes = localThemes,
-                    isLoading = onlineLoading,
-                    error = onlineError,
-                    downloadProgress = downloadProgressMap,
-                    bottomPadding = innerPadding.calculateBottomPadding(),
-                    onRetry = { refreshOnline() },
-                    onCardClick = { selectedRemoteDetail = it },
-                    onDownloadAndApply = { downloadAndApplyRemote(it) },
-                    onApplyLocal = { applyLocal(it) },
-                )
-                1 -> LocalLibraryTab(
-                    localThemes = localThemes,
-                    bottomPadding = innerPadding.calculateBottomPadding(),
-                    onImportClick = { importFptLauncher.launch(arrayOf("*/*")) },
-                    onExportClick = { showExportDialog = true },
-                    onResetClick = { showResetConfirm = true },
-                    onApply = { applyLocal(it) },
-                    onDelete = { pendingDeleteLocal = it },
-                )
-                else -> CustomizeStudioTab(
-                    bottomPadding = innerPadding.calculateBottomPadding(),
-                    onPickFullScreenBg = { pickFullScreenBgLauncher.launch("image/*") },
-                    onClearFullScreenBg = { BackgroundManager.clearFullScreenBackground(context) },
-                    onPickWorkingBg = { pickWorkingBgLauncher.launch("image/*") },
-                    onClearWorkingBg = { BackgroundManager.clearCustomBackground(context) },
-                    onPickBgmFile = { pickBgmLauncher.launch(arrayOf("audio/*")) },
-                    onClearBgmFile = {
-                        CustomThemeConfig.bgmEnabled = false
-                        CustomThemeConfig.bgmFilename = null
-                        CustomThemeConfig.bgmTrackName = ""
-                        runCatching { CustomThemeConfig.getBgmDir(context).deleteRecursively() }
-                        CustomThemeConfig.save(context)
-                    },
-                    onExportClick = { showExportDialog = true },
-                    onResetClick = { showResetConfirm = true },
-                )
+            HorizontalPager(
+                state = pagerState,
+                beyondViewportPageCount = 1,
+                modifier = Modifier.fillMaxSize(),
+            ) { page ->
+                when (page) {
+                    0 -> OnlineStoreTab(
+                        themes = onlineThemes,
+                        localThemes = localThemes,
+                        isLoading = onlineLoading,
+                        error = onlineError,
+                        downloadProgress = downloadProgressMap,
+                        bottomPadding = innerPadding.calculateBottomPadding(),
+                        onRetry = { refreshOnline() },
+                        onCardClick = { selectedRemoteDetail = it },
+                        onDownloadAndApply = { downloadAndApplyRemote(it) },
+                        onApplyLocal = { applyLocal(it) },
+                    )
+                    1 -> LocalLibraryTab(
+                        localThemes = localThemes,
+                        bottomPadding = innerPadding.calculateBottomPadding(),
+                        onImportClick = { importFptLauncher.launch(arrayOf("*/*")) },
+                        onExportClick = { showExportDialog = true },
+                        onResetClick = { showResetConfirm = true },
+                        onApply = { applyLocal(it) },
+                        onDelete = { pendingDeleteLocal = it },
+                    )
+                    else -> CustomizeStudioTab(
+                        bottomPadding = innerPadding.calculateBottomPadding(),
+                        onPickFullScreenBg = { pickFullScreenBgLauncher.launch("image/*") },
+                        onClearFullScreenBg = { BackgroundManager.clearFullScreenBackground(context) },
+                        onPickWorkingBg = { pickWorkingBgLauncher.launch("image/*") },
+                        onClearWorkingBg = { BackgroundManager.clearCustomBackground(context) },
+                        onPickBgmFile = { pickBgmLauncher.launch(arrayOf("audio/*")) },
+                        onClearBgmFile = {
+                            CustomThemeConfig.bgmEnabled = false
+                            CustomThemeConfig.bgmFilename = null
+                            CustomThemeConfig.bgmTrackName = ""
+                            runCatching { CustomThemeConfig.getBgmDir(context).deleteRecursively() }
+                            CustomThemeConfig.save(context)
+                        },
+                        onExportClick = { showExportDialog = true },
+                        onResetClick = { showResetConfirm = true },
+                    )
+                }
             }
         }
     }
@@ -726,7 +777,7 @@ private fun OnlineStoreTab(
     val localById = remember(localThemes) { localThemes.associateBy { it.id } }
 
     LazyVerticalGrid(
-        columns = GridCells.Adaptive(minSize = 160.dp),
+        columns = GridCells.Adaptive(minSize = 152.dp),
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(
             start = 16.dp,
@@ -737,7 +788,8 @@ private fun OnlineStoreTab(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item(span = { GridItemSpan(maxLineSpan) }) {
+        item(span = { GridItemSpan(maxLineSpan) }, contentType = "store_header") {
+            val chipColors = studioFilterChipColors()
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
                     value = searchQuery,
@@ -752,23 +804,26 @@ private fun OnlineStoreTab(
                             }
                         }
                     } else null,
-                    placeholder = { Text(stringResource(R.string.theme_store_search_hint)) },
+                    placeholder = { Text(stringResource(R.string.theme_store_search_hint), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     modifier = Modifier.fillMaxWidth()
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FilterChip(
                         selected = typeFilter == "all",
                         onClick = { typeFilter = "all" },
+                        colors = chipColors,
                         label = { Text(stringResource(R.string.theme_filter_all)) }
                     )
                     FilterChip(
                         selected = typeFilter == "phone",
                         onClick = { typeFilter = "phone" },
+                        colors = chipColors,
                         label = { Text(stringResource(R.string.theme_filter_phone)) }
                     )
                     FilterChip(
                         selected = typeFilter == "tablet",
                         onClick = { typeFilter = "tablet" },
+                        colors = chipColors,
                         label = { Text(stringResource(R.string.theme_filter_tablet)) }
                     )
                 }
@@ -810,17 +865,30 @@ private fun OnlineStoreTab(
                 }
             }
         } else {
-            items(filtered, key = { it.id }) { theme ->
+            items(filtered, key = { it.id }, contentType = { "store_card" }) { theme ->
                 val localMatch = localById[theme.id]
                 val isActive = CustomThemeConfig.activeThemeId == theme.id
                 val progress = downloadProgress[theme.id]
+                val cardAlpha = studioCardAlpha()
+                val previewRequest = remember(theme.previewUrl) {
+                    if (theme.previewUrl.isNotBlank()) {
+                        ImageRequest.Builder(context)
+                            .data(theme.previewUrl)
+                            .size(420, 600)
+                            .precision(coil.size.Precision.INEXACT)
+                            .crossfade(180)
+                            .build()
+                    } else null
+                }
 
                 Surface(
                     onClick = { onCardClick(theme) },
                     shape = MaterialTheme.shapes.large,
-                    color = m3CardContainerColor().copy(alpha = CardConfig.cardAlpha),
+                    color = m3CardContainerColor().copy(alpha = cardAlpha),
                     border = if (isActive) {
                         BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary)
+                    } else if (ThemeConfig.isFullScreenBackgroundEnabled) {
+                        BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
                     } else null,
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -832,22 +900,18 @@ private fun OnlineStoreTab(
                                 .background(MaterialTheme.colorScheme.surfaceContainerHighest),
                             contentAlignment = Alignment.Center
                         ) {
-                            if (theme.previewUrl.isNotBlank()) {
+                            Icon(
+                                imageVector = Icons.TwoTone.Wallpaper,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f),
+                                modifier = Modifier.size(32.dp)
+                            )
+                            if (previewRequest != null) {
                                 AsyncImage(
-                                    model = ImageRequest.Builder(context)
-                                        .data(theme.previewUrl)
-                                        .crossfade(true)
-                                        .build(),
+                                    model = previewRequest,
                                     contentDescription = theme.name,
                                     contentScale = ContentScale.Crop,
                                     modifier = Modifier.fillMaxSize()
-                                )
-                            } else {
-                                Icon(
-                                    imageVector = Icons.TwoTone.Wallpaper,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.size(36.dp)
                                 )
                             }
                             if (isActive) {
@@ -952,8 +1016,16 @@ private fun LocalLibraryTab(
     onDelete: (FptThemeCodec.LocalFinaTheme) -> Unit,
 ) {
     val context = LocalContext.current
-    LazyColumn(
+    val cardAlpha = studioCardAlpha()
+    val outlinedBg = studioOutlinedButtonColors()
+    Box(
         modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.TopCenter
+    ) {
+    LazyColumn(
+        modifier = Modifier
+            .widthIn(max = 760.dp)
+            .fillMaxSize(),
         contentPadding = PaddingValues(
             start = 16.dp,
             end = 16.dp,
@@ -965,7 +1037,10 @@ private fun LocalLibraryTab(
         item {
             Surface(
                 shape = MaterialTheme.shapes.large,
-                color = m3CardContainerColor().copy(alpha = CardConfig.cardAlpha),
+                color = m3CardContainerColor().copy(alpha = cardAlpha),
+                border = if (ThemeConfig.isFullScreenBackgroundEnabled) {
+                    BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
+                } else null,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(
@@ -997,30 +1072,33 @@ private fun LocalLibraryTab(
                     ) {
                         ThemedActionButton(
                             onClick = onImportClick,
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                             modifier = Modifier.weight(1f)
                         ) {
                             Icon(Icons.TwoTone.FileOpen, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text(stringResource(R.string.theme_import_fpt), maxLines = 1)
+                            Text(stringResource(R.string.theme_import_fpt), maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                         FilledTonalButton(
                             onClick = onExportClick,
                             shape = CustomThemeConfig.effectiveButtonShape(),
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                             modifier = Modifier.weight(1f)
                         ) {
                             Icon(Icons.TwoTone.SaveAlt, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text(stringResource(R.string.theme_export_fpt), maxLines = 1)
+                            Text(stringResource(R.string.theme_export_fpt), maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     }
                     OutlinedButton(
                         onClick = onResetClick,
                         shape = CustomThemeConfig.effectiveButtonShape(),
+                        colors = outlinedBg,
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Icon(Icons.TwoTone.RestartAlt, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text(stringResource(R.string.theme_reset_all))
+                        Text(stringResource(R.string.theme_reset_all), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }
@@ -1030,7 +1108,7 @@ private fun LocalLibraryTab(
             item {
                 Surface(
                     shape = MaterialTheme.shapes.large,
-                    color = m3CardContainerColor().copy(alpha = CardConfig.cardAlpha),
+                    color = m3CardContainerColor().copy(alpha = cardAlpha),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(
@@ -1055,12 +1133,25 @@ private fun LocalLibraryTab(
                 }
             }
         } else {
-            items(localThemes, key = { it.id }) { item ->
+            items(localThemes, key = { it.id }, contentType = { "local_theme" }) { item ->
                 val isActive = CustomThemeConfig.activeThemeId == item.id
+                val thumbRequest = remember(item.previewPath) {
+                    item.previewPath?.let { path ->
+                        ImageRequest.Builder(context)
+                            .data(File(path))
+                            .size(192, 192)
+                            .precision(coil.size.Precision.INEXACT)
+                            .crossfade(160)
+                            .build()
+                    }
+                }
                 Surface(
                     shape = MaterialTheme.shapes.large,
-                    color = m3CardContainerColor().copy(alpha = CardConfig.cardAlpha),
-                    border = if (isActive) BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary) else null,
+                    color = m3CardContainerColor().copy(alpha = cardAlpha),
+                    border = if (isActive) BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary)
+                    else if (ThemeConfig.isFullScreenBackgroundEnabled) {
+                        BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
+                    } else null,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
@@ -1077,18 +1168,14 @@ private fun LocalLibraryTab(
                                 .background(MaterialTheme.colorScheme.surfaceContainerHighest),
                             contentAlignment = Alignment.Center
                         ) {
-                            if (item.previewPath != null) {
+                            Icon(Icons.TwoTone.Wallpaper, contentDescription = null)
+                            if (thumbRequest != null) {
                                 AsyncImage(
-                                    model = ImageRequest.Builder(context)
-                                        .data(File(item.previewPath))
-                                        .crossfade(true)
-                                        .build(),
+                                    model = thumbRequest,
                                     contentDescription = item.name,
                                     contentScale = ContentScale.Crop,
                                     modifier = Modifier.fillMaxSize()
                                 )
-                            } else {
-                                Icon(Icons.TwoTone.Wallpaper, contentDescription = null)
                             }
                         }
 
@@ -1156,6 +1243,7 @@ private fun LocalLibraryTab(
                 }
             }
         }
+    }
     }
 }
 
@@ -1236,8 +1324,18 @@ private fun CustomizeStudioTab(
         )
     }
 
-    LazyColumn(
+    val cardAlpha = studioCardAlpha()
+    val chipColors = studioFilterChipColors()
+    val outlinedBg = studioOutlinedButtonColors()
+
+    Box(
         modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.TopCenter
+    ) {
+    LazyColumn(
+        modifier = Modifier
+            .widthIn(max = 760.dp)
+            .fillMaxSize(),
         contentPadding = PaddingValues(
             start = 16.dp,
             end = 16.dp,
@@ -1250,7 +1348,10 @@ private fun CustomizeStudioTab(
         item {
             Surface(
                 shape = MaterialTheme.shapes.large,
-                color = m3CardContainerColor().copy(alpha = CardConfig.cardAlpha),
+                color = m3CardContainerColor().copy(alpha = cardAlpha),
+                border = if (ThemeConfig.isFullScreenBackgroundEnabled) {
+                    BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
+                } else null,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(
@@ -1403,6 +1504,7 @@ private fun CustomizeStudioTab(
                         OutlinedButton(
                             onClick = onResetClick,
                             shape = CustomThemeConfig.effectiveButtonShape(),
+                            colors = outlinedBg,
                             contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
                         ) {
                             Text(stringResource(R.string.theme_reset_short), maxLines = 1)
@@ -1434,6 +1536,7 @@ private fun CustomizeStudioTab(
                                 CustomThemeConfig.buttonCornerStyle = style
                                 CustomThemeConfig.save(context)
                             },
+                            colors = chipColors,
                             label = {
                                 Text(
                                     when (style) {
@@ -1466,6 +1569,7 @@ private fun CustomizeStudioTab(
                                 CustomThemeConfig.buttonFillStyle = fill
                                 CustomThemeConfig.save(context)
                             },
+                            colors = chipColors,
                             label = {
                                 Text(
                                     when (fill) {
@@ -1542,7 +1646,8 @@ private fun CustomizeStudioTab(
                     if (ThemeConfig.isFullScreenBackgroundEnabled) {
                         OutlinedButton(
                             onClick = onClearFullScreenBg,
-                            shape = CustomThemeConfig.effectiveButtonShape()
+                            shape = CustomThemeConfig.effectiveButtonShape(),
+                            colors = outlinedBg,
                         ) {
                             Icon(Icons.TwoTone.Delete, contentDescription = null, modifier = Modifier.size(16.dp))
                         }
@@ -1565,7 +1670,8 @@ private fun CustomizeStudioTab(
                     if (ThemeConfig.customBackgroundUri != null) {
                         OutlinedButton(
                             onClick = onClearWorkingBg,
-                            shape = CustomThemeConfig.effectiveButtonShape()
+                            shape = CustomThemeConfig.effectiveButtonShape(),
+                            colors = outlinedBg,
                         ) {
                             Icon(Icons.TwoTone.Delete, contentDescription = null, modifier = Modifier.size(16.dp))
                         }
@@ -1668,16 +1774,19 @@ private fun CustomizeStudioTab(
                     FilterChip(
                         selected = mode == null,
                         onClick = { ThemeManager.saveThemeMode(context, null) },
+                        colors = chipColors,
                         label = { Text(stringResource(R.string.theme_mode_system)) }
                     )
                     FilterChip(
                         selected = mode == false,
                         onClick = { ThemeManager.saveThemeMode(context, false) },
+                        colors = chipColors,
                         label = { Text(stringResource(R.string.theme_mode_light)) }
                     )
                     FilterChip(
                         selected = mode == true,
                         onClick = { ThemeManager.saveThemeMode(context, true) },
+                        colors = chipColors,
                         label = { Text(stringResource(R.string.theme_mode_dark)) }
                     )
                 }
@@ -1889,7 +1998,8 @@ private fun CustomizeStudioTab(
                     if (!CustomThemeConfig.bgmFilename.isNullOrBlank() || CustomThemeConfig.bgmTrackName.isNotBlank()) {
                         OutlinedButton(
                             onClick = onClearBgmFile,
-                            shape = CustomThemeConfig.effectiveButtonShape()
+                            shape = CustomThemeConfig.effectiveButtonShape(),
+                            colors = outlinedBg,
                         ) {
                             Icon(Icons.TwoTone.Delete, contentDescription = null, modifier = Modifier.size(16.dp))
                         }
@@ -1918,7 +2028,38 @@ private fun CustomizeStudioTab(
             }
         }
     }
+    }
 }
+
+@Composable
+private fun studioCardAlpha(): Float =
+    if (ThemeConfig.isFullScreenBackgroundEnabled) {
+        CardConfig.cardAlpha.coerceAtLeast(0.74f)
+    } else {
+        CardConfig.cardAlpha
+    }
+
+@Composable
+private fun studioFilterChipColors() = FilterChipDefaults.filterChipColors(
+    containerColor = if (ThemeConfig.isFullScreenBackgroundEnabled) {
+        MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.76f)
+    } else {
+        Color.Transparent
+    },
+    labelColor = MaterialTheme.colorScheme.onSurface,
+    selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+    selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer,
+)
+
+@Composable
+private fun studioOutlinedButtonColors() = ButtonDefaults.outlinedButtonColors(
+    containerColor = if (ThemeConfig.isFullScreenBackgroundEnabled) {
+        MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.76f)
+    } else {
+        Color.Transparent
+    },
+    contentColor = MaterialTheme.colorScheme.onSurface,
+)
 
 @Composable
 private fun StudioSectionCard(
@@ -1928,7 +2069,10 @@ private fun StudioSectionCard(
 ) {
     Surface(
         shape = MaterialTheme.shapes.large,
-        color = m3CardContainerColor().copy(alpha = CardConfig.cardAlpha),
+        color = m3CardContainerColor().copy(alpha = studioCardAlpha()),
+        border = if (ThemeConfig.isFullScreenBackgroundEnabled) {
+            BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
+        } else null,
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(

@@ -48,12 +48,19 @@ object ThemeUtils {
             prefs.edit { putBoolean("is_first_run", false) }
         }
 
-        // 加载保存的背景设置
-        anhiutangerinee.kittisu.ui.theme.ThemeManager.loadUiTheme(activity.applicationContext)
-        loadThemeMode()
-        loadThemeColors()
-        loadDynamicColorState()
-        CardConfig.load(activity.applicationContext)
+        // Load persisted theme, custom studio config, and background URIs synchronously
+        // before setContent() so frame #1 has exact colors, shapes, and wallpaper with zero pop-in.
+        val appCtx = activity.applicationContext
+        anhiutangerinee.kittisu.ui.theme.ThemeManager.loadUiTheme(appCtx)
+        anhiutangerinee.kittisu.ui.theme.ThemeManager.loadThemeMode(appCtx)
+        anhiutangerinee.kittisu.ui.theme.ThemeManager.loadThemeColors(appCtx)
+        anhiutangerinee.kittisu.ui.theme.ThemeManager.loadDynamicColorState(appCtx)
+        anhiutangerinee.kittisu.ui.theme.ThemeManager.loadDynamicColorSpec(appCtx)
+        anhiutangerinee.kittisu.ui.theme.ThemeManager.loadDynamicPaletteStyle(appCtx)
+        anhiutangerinee.kittisu.ui.theme.CustomThemeConfig.load(appCtx)
+        CardConfig.load(appCtx)
+        anhiutangerinee.kittisu.ui.theme.BackgroundManager.loadFullScreenBackground(appCtx)
+        anhiutangerinee.kittisu.ui.theme.BackgroundManager.loadCustomBackground(appCtx)
     }
 
     fun registerThemeChangeObserver(activity: MainActivity): ThemeChangeContentObserver {
