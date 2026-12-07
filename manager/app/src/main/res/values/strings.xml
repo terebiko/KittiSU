@@ -1029,4 +1029,11 @@ Important Note:\n
     <string name="theme_bgm_loop_meta">Loop flag (for .fpt export)</string>
     <string name="theme_bgm_volume_meta">Volume metadata (for .fpt export)</string>
 
+    <!-- Occasional Polite Donate Reminder -->
+    <string name="donate_reminder_title">Support SovaSU</string>
+    <string name="donate_reminder_message">Enjoying SovaSU? If the project has been helpful to you, consider buying the developer a coffee via MoMo QR to keep updates, fixes, and new features coming!</string>
+    <string name="donate_reminder_support">Donate</string>
+    <string name="donate_reminder_later">Later</string>
+    <string name="donate_reminder_never">Don\'t remind</string>
+
 </resources>

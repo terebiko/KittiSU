@@ -221,6 +221,79 @@ fun HomePage(
     val loadingDialog = rememberLoadingDialog()
     val scope = rememberCoroutineScope()
     var showSuperKeyDialog by remember { mutableStateOf(false) }
+    var showDonateReminderDialog by remember { mutableStateOf(false) }
+    var showReminderDonateQr by remember { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) {
+        delay(1200)
+        val bbgMayPrompt = !anhiutangerinee.kittisu.ui.util.AntiBrickGuard.isBbgRecommendationDismissed(context) &&
+            !withContext(Dispatchers.IO) { anhiutangerinee.kittisu.ui.util.AntiBrickGuard.isBasebandGuardInstalled() }
+        if (!bbgMayPrompt) {
+            val shouldPrompt = withContext(Dispatchers.IO) {
+                anhiutangerinee.kittisu.ui.util.DonateReminder.evaluateOnHomeOpened(context)
+            }
+            if (shouldPrompt) {
+                showDonateReminderDialog = true
+            }
+        }
+    }
+
+    if (showDonateReminderDialog && !showSuperKeyDialog) {
+        AlertDialog(
+            onDismissRequest = { showDonateReminderDialog = false },
+            shape = MaterialTheme.shapes.extraLarge,
+            icon = {
+                Icon(
+                    imageVector = Icons.TwoTone.VolunteerActivism,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary
+                )
+            },
+            title = {
+                Text(
+                    text = stringResource(R.string.donate_reminder_title),
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.SemiBold,
+                )
+            },
+            text = {
+                Text(
+                    text = stringResource(R.string.donate_reminder_message),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            },
+            confirmButton = {
+                anhiutangerinee.kittisu.ui.theme.ThemedActionButton(
+                    onClick = {
+                        showDonateReminderDialog = false
+                        showReminderDonateQr = true
+                    }
+                ) {
+                    Text(stringResource(R.string.donate_reminder_support))
+                }
+            },
+            dismissButton = {
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    TextButton(
+                        onClick = {
+                            anhiutangerinee.kittisu.ui.util.DonateReminder.dismissPermanently(context)
+                            showDonateReminderDialog = false
+                        }
+                    ) {
+                        Text(stringResource(R.string.donate_reminder_never))
+                    }
+                    TextButton(onClick = { showDonateReminderDialog = false }) {
+                        Text(stringResource(R.string.donate_reminder_later))
+                    }
+                }
+            }
+        )
+    }
+
+    if (showReminderDonateQr) {
+        DonateQrDialog(onDismiss = { showReminderDonateQr = false })
+    }
 
     if (showSuperKeyDialog) {
         var inputKey by remember { mutableStateOf(anhiutangerinee.kittisu.KernelPatchManager.loadSavedSuperKey()) }

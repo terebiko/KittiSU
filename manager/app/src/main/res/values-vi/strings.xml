@@ -1019,4 +1019,11 @@ Hãy đảm bảo bootloader đã được mở khóa trước khi tiếp tục!
     <string name="theme_bgm_pick_audio">Đính kèm tệp âm thanh (.fpt)</string>
     <string name="theme_bgm_loop_meta">Cờ lặp lại (lưu trong .fpt)</string>
     <string name="theme_bgm_volume_meta">Mức âm lượng (lưu trong .fpt)</string>
+
+    <!-- Nhắc ủng hộ ngẫu nhiên lịch sự -->
+    <string name="donate_reminder_title">Ủng hộ SovaSU</string>
+    <string name="donate_reminder_message">Bạn đang thấy SovaSU hữu ích chứ? Nếu được, hãy mời tác giả một ly cà phê qua mã QR MoMo để có thêm động lực duy trì cập nhật, vá lỗi và phát triển tính năng mới nhé!</string>
+    <string name="donate_reminder_support">Ủng hộ ngay</string>
+    <string name="donate_reminder_later">Để sau</string>
+    <string name="donate_reminder_never">Không nhắc nữa</string>
 </resources>
