@@ -23,6 +23,8 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -257,11 +259,26 @@ fun HomePage(
                 )
             },
             text = {
-                Text(
-                    text = stringResource(R.string.donate_reminder_message),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(
+                        text = stringResource(R.string.donate_reminder_message),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    TextButton(
+                        onClick = {
+                            anhiutangerinee.kittisu.ui.util.DonateReminder.dismissPermanently(context)
+                            showDonateReminderDialog = false
+                        },
+                        contentPadding = PaddingValues(horizontal = 4.dp, vertical = 2.dp),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.donate_reminder_never),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
             },
             confirmButton = {
                 anhiutangerinee.kittisu.ui.theme.ThemedActionButton(
@@ -274,18 +291,8 @@ fun HomePage(
                 }
             },
             dismissButton = {
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    TextButton(
-                        onClick = {
-                            anhiutangerinee.kittisu.ui.util.DonateReminder.dismissPermanently(context)
-                            showDonateReminderDialog = false
-                        }
-                    ) {
-                        Text(stringResource(R.string.donate_reminder_never))
-                    }
-                    TextButton(onClick = { showDonateReminderDialog = false }) {
-                        Text(stringResource(R.string.donate_reminder_later))
-                    }
+                TextButton(onClick = { showDonateReminderDialog = false }) {
+                    Text(stringResource(R.string.donate_reminder_later))
                 }
             }
         )
@@ -480,6 +487,7 @@ fun HomePage(
                                 themeName = CustomThemeConfig.activeThemeName,
                                 looping = CustomThemeConfig.bgmLooping,
                                 volumePercent = (CustomThemeConfig.bgmVolume * 100f).toInt(),
+                                onClick = { navigator.push(Route.Themes) },
                             )
                         }
                     }
@@ -1138,6 +1146,7 @@ private fun TopBar(
     )
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun StatusCard(
     systemStatus: HomeViewModel.SystemStatus,
@@ -1280,22 +1289,24 @@ private fun StatusCard(
                         .padding(horizontal = 20.dp, vertical = 20.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Surface(
-                        modifier = Modifier.size(48.dp),
-                        shape = CircleShape,
-                        color = badgeContainerColor,
-                        border = badgeBorder
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                imageVector = statusIcon,
-                                contentDescription = null,
-                                tint = statusOnContainer,
-                                modifier = Modifier.size(24.dp)
-                            )
+                    if (CustomThemeConfig.showWorkingCardIcon) {
+                        Surface(
+                            modifier = Modifier.size(48.dp),
+                            shape = CircleShape,
+                            color = badgeContainerColor,
+                            border = badgeBorder
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    imageVector = statusIcon,
+                                    contentDescription = null,
+                                    tint = statusOnContainer,
+                                    modifier = Modifier.size(24.dp)
+                                )
+                            }
                         }
+                        Spacer(Modifier.width(16.dp))
                     }
-                    Spacer(Modifier.width(16.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         when {
                             isWorking -> {
@@ -1309,48 +1320,52 @@ private fun StatusCard(
                                     systemStatus.lkmMode == true -> "LKM"
                                     else -> "Built-in"
                                 }
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Text(
-                                        text = workingModeText,
-                                        style = MaterialTheme.typography.titleMedium.copy(
-                                            shadow = customBgTextShadow
-                                        ),
-                                        color = statusOnContainer,
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                    Spacer(Modifier.width(8.dp))
-                                    LabelText(
-                                        label = workingModeSurfaceText,
-                                        containerColor = badgeContainerColor,
-                                        contentColor = statusOnContainer,
-                                        border = badgeBorder
-                                    )
-                                    if (systemStatus.isKernelPatchActive) {
-                                        Spacer(Modifier.width(6.dp))
-                                        LabelText(
-                                            label = "APatch",
-                                            containerColor = badgeContainerColor,
-                                            contentColor = statusOnContainer,
-                                            border = badgeBorder
+                                FlowRow(
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                                    itemVerticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    if (CustomThemeConfig.showWorkingCardText) {
+                                        Text(
+                                            text = workingModeText,
+                                            style = MaterialTheme.typography.titleMedium.copy(
+                                                shadow = customBgTextShadow
+                                            ),
+                                            color = statusOnContainer,
+                                            fontWeight = FontWeight.Bold
                                         )
                                     }
-                                    if (isLateLoadMode) {
-                                        Spacer(Modifier.width(6.dp))
+                                    if (CustomThemeConfig.showWorkingCardMode) {
                                         LabelText(
-                                            label = stringResource(id = R.string.jailbreak_mode),
+                                            label = workingModeSurfaceText,
                                             containerColor = badgeContainerColor,
                                             contentColor = statusOnContainer,
                                             border = badgeBorder
                                         )
-                                    }
-                                    if (machine != "aarch64") {
-                                        Spacer(Modifier.width(6.dp))
-                                        LabelText(
-                                            label = machine,
-                                            containerColor = badgeContainerColor,
-                                            contentColor = statusOnContainer,
-                                            border = badgeBorder
-                                        )
+                                        if (systemStatus.isKernelPatchActive) {
+                                            LabelText(
+                                                label = "APatch",
+                                                containerColor = badgeContainerColor,
+                                                contentColor = statusOnContainer,
+                                                border = badgeBorder
+                                            )
+                                        }
+                                        if (isLateLoadMode) {
+                                            LabelText(
+                                                label = stringResource(id = R.string.jailbreak_mode),
+                                                containerColor = badgeContainerColor,
+                                                contentColor = statusOnContainer,
+                                                border = badgeBorder
+                                            )
+                                        }
+                                        if (machine != "aarch64") {
+                                            LabelText(
+                                                label = machine,
+                                                containerColor = badgeContainerColor,
+                                                contentColor = statusOnContainer,
+                                                border = badgeBorder
+                                            )
+                                        }
                                     }
                                 }
                                 val isHideVersion = LocalContext.current
@@ -1558,12 +1573,13 @@ private fun StatusCard(
 
                                 if (systemStatus.isKernelPatchActive) {
                                     Spacer(Modifier.height(6.dp))
-                                    Row(
+                                    FlowRow(
                                         horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                        verticalAlignment = Alignment.CenterVertically
+                                        verticalArrangement = Arrangement.spacedBy(8.dp),
                                     ) {
                                         FilledTonalButton(
                                             onClick = onClickKpm,
+                                            shape = CustomThemeConfig.effectiveButtonShape(),
                                             colors = ButtonDefaults.filledTonalButtonColors(
                                                 containerColor = badgeContainerColor,
                                                 contentColor = statusOnContainer
@@ -1580,6 +1596,7 @@ private fun StatusCard(
                                         if (!systemStatus.isApdInstalled) {
                                             Button(
                                                 onClick = onClickInstallApd,
+                                                shape = CustomThemeConfig.effectiveButtonShape(),
                                                 colors = ButtonDefaults.buttonColors(
                                                     containerColor = MaterialTheme.colorScheme.primary,
                                                     contentColor = MaterialTheme.colorScheme.onPrimary
@@ -1615,9 +1632,9 @@ private fun StatusCard(
                                     color = statusOnContainer.copy(alpha = 0.88f)
                                 )
                                 Spacer(Modifier.height(8.dp))
-                                Row(
+                                FlowRow(
                                     horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                    verticalAlignment = Alignment.CenterVertically
+                                    verticalArrangement = Arrangement.spacedBy(8.dp),
                                 ) {
                                     Button(
                                         onClick = onClickInstall,
@@ -1662,6 +1679,7 @@ private fun StatusCard(
                                     if (systemStatus.kernelVersion.isGKI() && systemStatus.isSELinuxPermissive) {
                                         Button(
                                             onClick = onClickJailbreak,
+                                            shape = CustomThemeConfig.effectiveButtonShape(),
                                             colors = ButtonDefaults.buttonColors(
                                                 containerColor = MaterialTheme.colorScheme.error,
                                                 contentColor = MaterialTheme.colorScheme.onError
@@ -1686,8 +1704,10 @@ private fun ThemeBgmDisplayBanner(
     themeName: String,
     looping: Boolean,
     volumePercent: Int,
+    onClick: () -> Unit = {},
 ) {
     Surface(
+        onClick = onClick,
         shape = MaterialTheme.shapes.large,
         color = m3CardContainerColor().copy(alpha = CardConfig.cardAlpha),
         contentColor = MaterialTheme.colorScheme.onSurface,

@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
@@ -52,6 +53,7 @@ import androidx.compose.material.icons.twotone.RestartAlt
 import androidx.compose.material.icons.twotone.SaveAlt
 import androidx.compose.material.icons.twotone.Search
 import androidx.compose.material.icons.twotone.Storefront
+import androidx.compose.material.icons.twotone.TaskAlt
 import androidx.compose.material.icons.twotone.Tune
 import androidx.compose.material.icons.twotone.Visibility
 import androidx.compose.material.icons.twotone.Wallpaper
@@ -93,6 +95,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -553,9 +556,18 @@ fun ThemeStudioScreen() {
         )
     }
 
+    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+    val topBarColor = if (ThemeConfig.isFullScreenBackgroundEnabled || ThemeConfig.isEnableBlur) {
+        Color.Transparent
+    } else {
+        MaterialTheme.colorScheme.surfaceContainer
+    }
+
     Scaffold(
+        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
             TopAppBar(
+                scrollBehavior = scrollBehavior,
                 title = {
                     Text(
                         text = stringResource(R.string.theme_studio_title),
@@ -589,11 +601,8 @@ fun ThemeStudioScreen() {
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = if (ThemeConfig.isFullScreenBackgroundEnabled || ThemeConfig.isEnableBlur) {
-                        Color.Transparent
-                    } else {
-                        MaterialTheme.colorScheme.surfaceContainer
-                    }
+                    containerColor = topBarColor,
+                    scrolledContainerColor = topBarColor,
                 )
             )
         },
@@ -896,7 +905,10 @@ private fun OnlineStoreTab(
                                             onDownloadAndApply(theme)
                                         }
                                     },
-                                    modifier = Modifier.fillMaxWidth()
+                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .heightIn(min = 36.dp)
                                 ) {
                                     Icon(
                                         imageVector = if (localMatch != null) {
@@ -905,16 +917,18 @@ private fun OnlineStoreTab(
                                             Icons.TwoTone.CloudDownload
                                         },
                                         contentDescription = null,
-                                        modifier = Modifier.size(16.dp)
+                                        modifier = Modifier.size(15.dp)
                                     )
-                                    Spacer(Modifier.width(6.dp))
+                                    Spacer(Modifier.width(5.dp))
                                     Text(
                                         text = when {
                                             isActive -> stringResource(R.string.theme_active)
                                             localMatch != null -> stringResource(R.string.theme_apply)
-                                            else -> stringResource(R.string.theme_download_and_apply)
+                                            else -> stringResource(R.string.theme_download_short)
                                         },
+                                        style = MaterialTheme.typography.labelMedium,
                                         maxLines = 1,
+                                        softWrap = false,
                                         overflow = TextOverflow.Ellipsis,
                                     )
                                 }
@@ -1115,13 +1129,20 @@ private fun LocalLibraryTab(
                             }
                         }
 
-                        ThemedActionButton(onClick = { onApply(item) }) {
+                        ThemedActionButton(
+                            onClick = { onApply(item) },
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                            modifier = Modifier.heightIn(min = 36.dp),
+                        ) {
                             Text(
                                 text = if (isActive) {
                                     stringResource(R.string.theme_active)
                                 } else {
                                     stringResource(R.string.theme_apply)
-                                }
+                                },
+                                style = MaterialTheme.typography.labelMedium,
+                                maxLines = 1,
+                                softWrap = false,
                             )
                         }
                         IconButton(onClick = { onDelete(item) }) {
@@ -1237,27 +1258,154 @@ private fun CustomizeStudioTab(
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Icon(Icons.TwoTone.AutoAwesome, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                            Text(
+                                text = stringResource(R.string.theme_live_preview),
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            listOf(
+                                MaterialTheme.colorScheme.primary,
+                                MaterialTheme.colorScheme.secondaryContainer,
+                                MaterialTheme.colorScheme.tertiaryContainer,
+                            ).forEach { swatch ->
+                                Box(
+                                    modifier = Modifier
+                                        .size(14.dp)
+                                        .clip(CircleShape)
+                                        .background(swatch)
+                                        .border(0.5.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
+                                )
+                            }
+                        }
+                    }
+
+                    // Mini Working Card preview reflecting corner radius & display toggles
+                    Surface(
+                        shape = MaterialTheme.shapes.large,
+                        color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = CardConfig.cardAlpha),
+                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 14.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            if (CustomThemeConfig.showWorkingCardIcon) {
+                                Surface(
+                                    shape = MaterialTheme.shapes.medium,
+                                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.55f),
+                                    modifier = Modifier.size(34.dp)
+                                ) {
+                                    Box(contentAlignment = Alignment.Center) {
+                                        Icon(
+                                            imageVector = Icons.TwoTone.TaskAlt,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                                            modifier = Modifier.size(18.dp)
+                                        )
+                                    }
+                                }
+                            }
+                            Column(modifier = Modifier.weight(1f)) {
+                                if (CustomThemeConfig.showWorkingCardText) {
+                                    Text(
+                                        text = stringResource(R.string.home_working),
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        maxLines = 1,
+                                    )
+                                }
+                                if (CustomThemeConfig.showWorkingCardMode) {
+                                    Text(
+                                        text = CustomThemeConfig.activeThemeName.ifBlank { "SovaSU · LKM" },
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.8f),
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
+                            }
+                            ThemedActionButton(
+                                onClick = {},
+                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                                modifier = Modifier.heightIn(min = 34.dp)
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.theme_preview_sample_btn),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    maxLines = 1,
+                                )
+                            }
+                        }
+                    }
+
+                    val previewBgm = CustomThemeConfig.displayBgmTitle()
+                    if (CustomThemeConfig.bgmEnabled && previewBgm.isNotBlank()) {
+                        Surface(
+                            shape = MaterialTheme.shapes.medium,
+                            color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.75f),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.TwoTone.MusicNote,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Text(
+                                    text = previewBgm,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                Text(
+                                    text = "BGM",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                        }
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Icon(Icons.TwoTone.AutoAwesome, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                        Text(
-                            text = stringResource(R.string.theme_live_preview),
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.SemiBold,
-                        )
-                    }
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        ThemedActionButton(onClick = onExportClick) {
+                        ThemedActionButton(
+                            onClick = onExportClick,
+                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
+                            modifier = Modifier.weight(1f)
+                        ) {
                             Icon(Icons.TwoTone.SaveAlt, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text(stringResource(R.string.theme_export_fpt))
+                            Text(stringResource(R.string.theme_export_fpt), maxLines = 1)
                         }
                         OutlinedButton(
                             onClick = onResetClick,
-                            shape = CustomThemeConfig.effectiveButtonShape()
+                            shape = CustomThemeConfig.effectiveButtonShape(),
+                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
                         ) {
-                            Text(stringResource(R.string.theme_reset_short))
+                            Text(stringResource(R.string.theme_reset_short), maxLines = 1)
                         }
                     }
                 }
@@ -1424,11 +1572,17 @@ private fun CustomizeStudioTab(
                     }
                 }
 
+                val hasAnyBg = ThemeConfig.isFullScreenBackgroundEnabled || ThemeConfig.customBackgroundUri != null
                 StudioSliderRow(
                     label = stringResource(R.string.settings_card_alpha),
-                    valueText = "${(CardConfig.cardAlpha * 100f).roundToInt()}%",
+                    valueText = if (hasAnyBg) {
+                        "${(CardConfig.cardAlpha * 100f).roundToInt()}%"
+                    } else {
+                        stringResource(R.string.theme_card_alpha_needs_bg)
+                    },
                     value = CardConfig.cardAlpha,
                     range = 0.15f..1f,
+                    enabled = hasAnyBg,
                     onValueChange = {
                         CardConfig.updateAlpha(it, isCustom = true)
                         CardConfig.save(context)
@@ -1481,7 +1635,24 @@ private fun CustomizeStudioTab(
                     onValueChange = {
                         CustomThemeConfig.cardCornerRadiusDp = it.roundToInt()
                         CustomThemeConfig.save(context)
-                    }
+                    },
+                    trailingAction = if (CustomThemeConfig.cardCornerRadiusDp >= 0) {
+                        {
+                            TextButton(
+                                onClick = {
+                                    CustomThemeConfig.cardCornerRadiusDp = -1
+                                    CustomThemeConfig.save(context)
+                                },
+                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
+                                modifier = Modifier.height(28.dp)
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.theme_btn_default),
+                                    style = MaterialTheme.typography.labelSmall
+                                )
+                            }
+                        }
+                    } else null
                 )
             }
         }
@@ -1817,6 +1988,8 @@ private fun StudioSliderRow(
     valueText: String,
     value: Float,
     range: ClosedFloatingPointRange<Float>,
+    enabled: Boolean = true,
+    trailingAction: (@Composable () -> Unit)? = null,
     onValueChange: (Float) -> Unit,
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
@@ -1825,17 +1998,29 @@ private fun StudioSliderRow(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(text = label, style = MaterialTheme.typography.bodyMedium)
             Text(
-                text = valueText,
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.primary
+                text = label,
+                style = MaterialTheme.typography.bodyMedium,
+                color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.weight(1f)
             )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Text(
+                    text = valueText,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = if (enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                trailingAction?.invoke()
+            }
         }
         Slider(
             value = value.coerceIn(range.start, range.endInclusive),
             onValueChange = onValueChange,
             valueRange = range,
+            enabled = enabled,
             modifier = Modifier.fillMaxWidth()
         )
     }

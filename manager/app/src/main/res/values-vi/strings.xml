@@ -951,8 +951,11 @@ Hãy đảm bảo bootloader đã được mở khóa trước khi tiếp tục!
     <string name="theme_filter_tablet">Máy tính bảng</string>
     <string name="theme_store_load_failed">Không thể tải kho theme FinaSU: %1$s</string>
     <string name="theme_download_and_apply">Tải &amp; Áp dụng</string>
+    <string name="theme_download_short">Tải &amp; Dùng</string>
     <string name="theme_apply">Áp dụng</string>
     <string name="theme_active">Đang dùng</string>
+    <string name="theme_card_alpha_needs_bg">Cần đặt hình nền</string>
+    <string name="theme_preview_sample_btn">Nút mẫu</string>
     <string name="theme_applied_toast">Đã áp dụng chủ đề</string>
     <string name="theme_imported_toast">Đã nhập và áp dụng tệp .fpt</string>
     <string name="theme_exported_toast">Đã xuất tệp .fpt tương thích FinaSU</string>

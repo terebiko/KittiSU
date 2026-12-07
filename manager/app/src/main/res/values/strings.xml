@@ -960,8 +960,11 @@ Important Note:\n
     <string name="theme_filter_tablet">Tablet</string>
     <string name="theme_store_load_failed">Could not load FinaSU theme store: %1$s</string>
     <string name="theme_download_and_apply">Download &amp; Apply</string>
+    <string name="theme_download_short">Get</string>
     <string name="theme_apply">Apply</string>
     <string name="theme_active">Active</string>
+    <string name="theme_card_alpha_needs_bg">Set wallpaper first</string>
+    <string name="theme_preview_sample_btn">Button</string>
     <string name="theme_applied_toast">Theme applied</string>
     <string name="theme_imported_toast">Imported &amp; applied .fpt theme</string>
     <string name="theme_exported_toast">Exported FinaSU-compatible .fpt theme</string>

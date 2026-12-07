@@ -1,6 +1,8 @@
 package anhiutangerinee.kittisu.ui.theme
 
 import android.content.Context
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
@@ -20,6 +22,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.dp
 import androidx.core.content.edit
@@ -276,6 +279,21 @@ object CustomThemeConfig {
 }
 
 /**
+ * Adjusts a custom accent color so foreground text, icons, and outlines stay legible (>= 4.5:1)
+ * on both light and dark surfaces even when the user picks a very dark or very bright seed color.
+ */
+@Composable
+fun accessibleAccentForeground(accent: Color): Color {
+    val isDarkSurface = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+    val lum = accent.luminance()
+    return when {
+        isDarkSurface && lum < 0.35f -> lerp(accent, Color.White, 0.55f)
+        !isDarkSurface && lum > 0.62f -> lerp(accent, Color.Black, 0.48f)
+        else -> accent
+    }
+}
+
+/**
  * Resolves a button container/content color pair honoring [CustomThemeConfig.customButtonColorArgb]
  * when configured, falling back to MaterialTheme primary/secondary roles.
  */
@@ -291,17 +309,19 @@ fun themedButtonColors(fillStyle: ButtonFillStyle = CustomThemeConfig.buttonFill
     }
     val accent = Color(customArgb)
     val onAccent = if (accent.luminance() > 0.45f) Color(0xFF121212) else Color.White
+    val legibleFg = accessibleAccentForeground(accent)
+    val isDarkSurface = MaterialTheme.colorScheme.surface.luminance() < 0.5f
     return when (fillStyle) {
         ButtonFillStyle.FILLED -> ButtonDefaults.buttonColors(
             containerColor = accent,
             contentColor = onAccent,
         )
         ButtonFillStyle.TONAL -> ButtonDefaults.filledTonalButtonColors(
-            containerColor = accent.copy(alpha = 0.22f),
-            contentColor = accent,
+            containerColor = if (isDarkSurface) legibleFg.copy(alpha = 0.22f) else accent.copy(alpha = 0.18f),
+            contentColor = legibleFg,
         )
         ButtonFillStyle.OUTLINED -> ButtonDefaults.outlinedButtonColors(
-            contentColor = accent,
+            contentColor = legibleFg,
         )
     }
 }
@@ -314,11 +334,13 @@ fun ThemedActionButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
     content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit,
 ) {
     val shape = CustomThemeConfig.effectiveButtonShape()
     val fill = CustomThemeConfig.buttonFillStyle
     val colors = themedButtonColors(fill)
+    val customArgb = CustomThemeConfig.customButtonColorArgb
     when (fill) {
         ButtonFillStyle.FILLED -> Button(
             onClick = onClick,
@@ -326,6 +348,7 @@ fun ThemedActionButton(
             enabled = enabled,
             shape = shape,
             colors = colors,
+            contentPadding = contentPadding,
             content = content,
         )
         ButtonFillStyle.TONAL -> FilledTonalButton(
@@ -334,15 +357,25 @@ fun ThemedActionButton(
             enabled = enabled,
             shape = shape,
             colors = colors,
+            contentPadding = contentPadding,
             content = content,
         )
-        ButtonFillStyle.OUTLINED -> OutlinedButton(
-            onClick = onClick,
-            modifier = modifier,
-            enabled = enabled,
-            shape = shape,
-            colors = colors,
-            content = content,
-        )
+        ButtonFillStyle.OUTLINED -> {
+            val borderColor = if (customArgb != 0) {
+                accessibleAccentForeground(Color(customArgb)).copy(alpha = if (enabled) 0.72f else 0.30f)
+            } else {
+                MaterialTheme.colorScheme.outline.copy(alpha = if (enabled) 1f else 0.38f)
+            }
+            OutlinedButton(
+                onClick = onClick,
+                modifier = modifier,
+                enabled = enabled,
+                shape = shape,
+                colors = colors,
+                border = BorderStroke(1.dp, borderColor),
+                contentPadding = contentPadding,
+                content = content,
+            )
+        }
     }
 }

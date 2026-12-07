@@ -583,9 +583,11 @@ class MainActivity : ComponentActivity() {
                                                         navigator.current()
                                                     )
                                                     .then(
-                                                        if (!ThemeConfig.backgroundImageLoaded) Modifier.background(
-                                                            MaterialTheme.colorScheme.surfaceContainer
-                                                        ) else Modifier
+                                                        if (!ThemeConfig.backgroundImageLoaded && !ThemeConfig.isFullScreenBackgroundEnabled) {
+                                                            Modifier.background(MaterialTheme.colorScheme.surfaceContainer)
+                                                        } else {
+                                                            Modifier
+                                                        }
                                                     )
                                             ) {
                                                 val surfaceContainer =

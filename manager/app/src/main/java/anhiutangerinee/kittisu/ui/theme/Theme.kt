@@ -198,6 +198,10 @@ object ThemeManager {
             putString("theme_colors", themeName)
         }
         ThemeConfig.currentTheme = ThemeColors.fromName(themeName)
+        if (CustomThemeConfig.customSeedColorArgb != 0) {
+            CustomThemeConfig.customSeedColorArgb = 0
+            CustomThemeConfig.save(context)
+        }
     }
 
     fun loadThemeColors(context: Context) {
