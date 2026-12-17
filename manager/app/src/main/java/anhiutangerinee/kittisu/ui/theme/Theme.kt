@@ -79,7 +79,8 @@ import dev.kdrag0n.monet.theme.ColorScheme as MonetCompatColorScheme
 
 enum class AppUiTheme(val prefValue: String) {
     DEFAULT("default"),
-    BAKASU("bakasu");
+    BAKASU("bakasu"),
+    NOVA("sukisu_nova");
 
     companion object {
         fun fromPref(value: String?): AppUiTheme =
@@ -93,6 +94,8 @@ object ThemeConfig {
     var uiTheme by mutableStateOf(AppUiTheme.DEFAULT)
     val isBakaSuTheme: Boolean
         get() = uiTheme == AppUiTheme.BAKASU
+    val isNovaTheme: Boolean
+        get() = uiTheme == AppUiTheme.NOVA
 
     var customBackgroundUri by mutableStateOf<Uri?>(null)
     var backgroundDim by mutableFloatStateOf(0f)

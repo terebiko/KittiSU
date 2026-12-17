@@ -1288,26 +1288,75 @@ private fun UiThemeSelectorCard() {
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(10.dp)
+            androidx.compose.foundation.layout.BoxWithConstraints(
+                modifier = Modifier.fillMaxWidth()
             ) {
-                UiThemePreviewTile(
-                    title = stringResource(R.string.ui_theme_default),
-                    subtitle = stringResource(R.string.ui_theme_default_desc),
-                    selected = currentUiTheme == AppUiTheme.DEFAULT,
-                    isBakaSuPreview = false,
-                    onClick = { ThemeManager.saveUiTheme(context, AppUiTheme.DEFAULT) },
-                    modifier = Modifier.weight(1f)
-                )
-                UiThemePreviewTile(
-                    title = stringResource(R.string.ui_theme_bakasu),
-                    subtitle = stringResource(R.string.ui_theme_bakasu_desc),
-                    selected = currentUiTheme == AppUiTheme.BAKASU,
-                    isBakaSuPreview = true,
-                    onClick = { ThemeManager.saveUiTheme(context, AppUiTheme.BAKASU) },
-                    modifier = Modifier.weight(1f)
-                )
+                if (maxWidth >= 420.dp) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(10.dp)
+                    ) {
+                        UiThemePreviewTile(
+                            title = stringResource(R.string.ui_theme_default),
+                            subtitle = stringResource(R.string.ui_theme_default_desc),
+                            selected = currentUiTheme == AppUiTheme.DEFAULT,
+                            themeStyle = AppUiTheme.DEFAULT,
+                            onClick = { ThemeManager.saveUiTheme(context, AppUiTheme.DEFAULT) },
+                            modifier = Modifier.weight(1f)
+                        )
+                        UiThemePreviewTile(
+                            title = stringResource(R.string.ui_theme_bakasu),
+                            subtitle = stringResource(R.string.ui_theme_bakasu_desc),
+                            selected = currentUiTheme == AppUiTheme.BAKASU,
+                            themeStyle = AppUiTheme.BAKASU,
+                            onClick = { ThemeManager.saveUiTheme(context, AppUiTheme.BAKASU) },
+                            modifier = Modifier.weight(1f)
+                        )
+                        UiThemePreviewTile(
+                            title = stringResource(R.string.ui_theme_nova),
+                            subtitle = stringResource(R.string.ui_theme_nova_desc),
+                            selected = currentUiTheme == AppUiTheme.NOVA,
+                            themeStyle = AppUiTheme.NOVA,
+                            onClick = { ThemeManager.saveUiTheme(context, AppUiTheme.NOVA) },
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                } else {
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(10.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(10.dp)
+                        ) {
+                            UiThemePreviewTile(
+                                title = stringResource(R.string.ui_theme_default),
+                                subtitle = stringResource(R.string.ui_theme_default_desc),
+                                selected = currentUiTheme == AppUiTheme.DEFAULT,
+                                themeStyle = AppUiTheme.DEFAULT,
+                                onClick = { ThemeManager.saveUiTheme(context, AppUiTheme.DEFAULT) },
+                                modifier = Modifier.weight(1f)
+                            )
+                            UiThemePreviewTile(
+                                title = stringResource(R.string.ui_theme_bakasu),
+                                subtitle = stringResource(R.string.ui_theme_bakasu_desc),
+                                selected = currentUiTheme == AppUiTheme.BAKASU,
+                                themeStyle = AppUiTheme.BAKASU,
+                                onClick = { ThemeManager.saveUiTheme(context, AppUiTheme.BAKASU) },
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                        UiThemePreviewTile(
+                            title = stringResource(R.string.ui_theme_nova),
+                            subtitle = stringResource(R.string.ui_theme_nova_desc),
+                            selected = currentUiTheme == AppUiTheme.NOVA,
+                            themeStyle = AppUiTheme.NOVA,
+                            onClick = { ThemeManager.saveUiTheme(context, AppUiTheme.NOVA) },
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                }
             }
         }
     }
@@ -1318,7 +1367,7 @@ private fun UiThemePreviewTile(
     title: String,
     subtitle: String,
     selected: Boolean,
-    isBakaSuPreview: Boolean,
+    themeStyle: AppUiTheme,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -1363,62 +1412,136 @@ private fun UiThemePreviewTile(
                         .padding(6.dp),
                     verticalArrangement = androidx.compose.foundation.layout.Arrangement.SpaceBetween
                 ) {
-                    if (isBakaSuPreview) {
-                        // BakaSU: compact status row + segmented list + docked bottom bar
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(16.dp)
-                                .clip(RoundedCornerShape(6.dp))
-                                .background(MaterialTheme.colorScheme.primaryContainer)
-                        )
-                        Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(2.dp)) {
+                    when (themeStyle) {
+                        AppUiTheme.BAKASU -> {
+                            // BakaSU: compact status row + segmented list + docked bottom bar
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(10.dp)
-                                    .clip(RoundedCornerShape(topStart = 5.dp, topEnd = 5.dp, bottomStart = 2.dp, bottomEnd = 2.dp))
-                                    .background(MaterialTheme.colorScheme.surfaceBright)
+                                    .height(16.dp)
+                                    .clip(RoundedCornerShape(6.dp))
+                                    .background(MaterialTheme.colorScheme.primaryContainer)
                             )
+                            Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(2.dp)) {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(10.dp)
+                                        .clip(RoundedCornerShape(topStart = 5.dp, topEnd = 5.dp, bottomStart = 2.dp, bottomEnd = 2.dp))
+                                        .background(MaterialTheme.colorScheme.surfaceBright)
+                                )
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(10.dp)
+                                        .clip(RoundedCornerShape(topStart = 2.dp, topEnd = 2.dp, bottomStart = 5.dp, bottomEnd = 5.dp))
+                                        .background(MaterialTheme.colorScheme.surfaceBright)
+                                )
+                            }
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(10.dp)
-                                    .clip(RoundedCornerShape(topStart = 2.dp, topEnd = 2.dp, bottomStart = 5.dp, bottomEnd = 5.dp))
-                                    .background(MaterialTheme.colorScheme.surfaceBright)
+                                    .height(11.dp)
+                                    .clip(RoundedCornerShape(3.dp))
+                                    .background(MaterialTheme.colorScheme.surfaceContainerHighest)
                             )
                         }
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(11.dp)
-                                .clip(RoundedCornerShape(3.dp))
-                                .background(MaterialTheme.colorScheme.surfaceContainerHighest)
-                        )
-                    } else {
-                        // SovaSU Default: hero card + info card + floating pill bottom bar
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(22.dp)
-                                .clip(RoundedCornerShape(9.dp))
-                                .background(MaterialTheme.colorScheme.secondaryContainer)
-                        )
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(16.dp)
-                                .clip(RoundedCornerShape(7.dp))
-                                .background(MaterialTheme.colorScheme.surfaceContainerLowest)
-                        )
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth(0.72f)
-                                .height(10.dp)
-                                .align(Alignment.CenterHorizontally)
-                                .clip(androidx.compose.foundation.shape.CircleShape)
-                                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.45f))
-                        )
+
+                        AppUiTheme.NOVA -> {
+                            // SukiSU-Nova: bold primary hero card + 2 stat tiles + expanding pill bar
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(22.dp)
+                                    .clip(RoundedCornerShape(9.dp))
+                                    .background(MaterialTheme.colorScheme.primary)
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .padding(top = 4.dp, end = 6.dp)
+                                        .size(10.dp)
+                                        .align(Alignment.TopEnd)
+                                        .clip(androidx.compose.foundation.shape.CircleShape)
+                                        .background(MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.28f))
+                                )
+                            }
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(4.dp)
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .height(14.dp)
+                                        .clip(RoundedCornerShape(6.dp))
+                                        .background(MaterialTheme.colorScheme.surfaceBright)
+                                )
+                                Box(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .height(14.dp)
+                                        .clip(RoundedCornerShape(6.dp))
+                                        .background(MaterialTheme.colorScheme.surfaceBright)
+                                )
+                            }
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth(0.78f)
+                                    .height(11.dp)
+                                    .align(Alignment.CenterHorizontally)
+                                    .clip(androidx.compose.foundation.shape.CircleShape)
+                                    .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                                    .padding(horizontal = 3.dp, vertical = 2.dp),
+                                horizontalArrangement = androidx.compose.foundation.layout.Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .width(20.dp)
+                                        .height(7.dp)
+                                        .clip(androidx.compose.foundation.shape.CircleShape)
+                                        .background(MaterialTheme.colorScheme.primary)
+                                )
+                                Box(
+                                    modifier = Modifier
+                                        .size(5.dp)
+                                        .clip(androidx.compose.foundation.shape.CircleShape)
+                                        .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f))
+                                )
+                                Box(
+                                    modifier = Modifier
+                                        .size(5.dp)
+                                        .clip(androidx.compose.foundation.shape.CircleShape)
+                                        .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f))
+                                )
+                            }
+                        }
+
+                        AppUiTheme.DEFAULT -> {
+                            // SovaSU Default: hero card + info card + floating pill bottom bar
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(22.dp)
+                                    .clip(RoundedCornerShape(9.dp))
+                                    .background(MaterialTheme.colorScheme.secondaryContainer)
+                            )
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(16.dp)
+                                    .clip(RoundedCornerShape(7.dp))
+                                    .background(MaterialTheme.colorScheme.surfaceContainerLowest)
+                            )
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth(0.72f)
+                                    .height(10.dp)
+                                    .align(Alignment.CenterHorizontally)
+                                    .clip(androidx.compose.foundation.shape.CircleShape)
+                                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.45f))
+                            )
+                        }
                     }
                 }
             }

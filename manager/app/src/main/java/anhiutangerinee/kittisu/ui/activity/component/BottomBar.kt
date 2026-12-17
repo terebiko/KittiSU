@@ -2,11 +2,14 @@ package anhiutangerinee.kittisu.ui.activity.component
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.BorderStroke
@@ -28,14 +31,19 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -47,7 +55,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
@@ -336,6 +346,185 @@ fun BottomBar(
                                                 softWrap = false,
                                                 overflow = TextOverflow.Ellipsis,
                                                 modifier = Modifier.padding(horizontal = 4.dp)
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * SukiSU-Nova Material Expressive floating bottom navigation bar:
+ * A centered circular pill bar where the selected tab smoothly expands horizontally
+ * into a primary-colored capsule showing both icon and bold label, while unselected
+ * tabs stay compact icon-only touch targets.
+ */
+@Composable
+fun NovaBottomBar(
+    destinations: List<BottomBarDestination>,
+    selectedPage: Int,
+    onPageChange: (Int) -> Unit,
+    visible: Boolean = true,
+) {
+    if (destinations.isEmpty()) return
+
+    var lastValidSelection by remember { mutableIntStateOf(selectedPage.coerceIn(0, destinations.lastIndex)) }
+    val effectiveSelectedIndex = if (selectedPage in destinations.indices) {
+        lastValidSelection = selectedPage
+        selectedPage
+    } else {
+        lastValidSelection
+    }
+
+    AnimatedVisibility(
+        visible = visible,
+        enter = slideInVertically(
+            initialOffsetY = { it },
+            animationSpec = spring(dampingRatio = 0.84f, stiffness = Spring.StiffnessMedium)
+        ) + fadeIn(animationSpec = spring(stiffness = Spring.StiffnessMedium)),
+        exit = slideOutVertically(
+            targetOffsetY = { it },
+            animationSpec = spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMedium)
+        ) + fadeOut(animationSpec = spring(stiffness = Spring.StiffnessMedium))
+    ) {
+        BoxWithConstraints(
+            modifier = Modifier
+                .fillMaxWidth()
+                .windowInsetsPadding(androidx.compose.foundation.layout.WindowInsets.navigationBars)
+        ) {
+            val isUltraCompact = maxWidth < 310.dp
+            val horizontalOuterPadding = when {
+                maxWidth > 600.dp -> 32.dp
+                isUltraCompact -> 10.dp
+                else -> 20.dp
+            }
+            val showExpandingLabel = CustomThemeConfig.showBottomBarLabels && maxWidth >= 290.dp
+            val hasCustomBg = CardConfig.isCustomBackgroundEnabled || CardConfig.isFullScreenBackgroundEnabled
+            val pillSurfaceColor = if (hasCustomBg) {
+                m3CardContainerColor().copy(alpha = CardConfig.cardAlpha.coerceAtLeast(0.94f))
+            } else {
+                MaterialTheme.colorScheme.surfaceContainerHighest
+            }
+            val customBtnArgb = CustomThemeConfig.customButtonColorArgb
+            val activePillBg = if (customBtnArgb != 0) {
+                Color(customBtnArgb)
+            } else {
+                MaterialTheme.colorScheme.primary
+            }
+            val activePillContent = if (customBtnArgb != 0) {
+                if (activePillBg.luminance() > 0.45f) Color(0xFF121212) else Color.White
+            } else {
+                MaterialTheme.colorScheme.onPrimary
+            }
+
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = horizontalOuterPadding, vertical = 10.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Surface(
+                    modifier = Modifier
+                        .widthIn(max = 480.dp)
+                        .then(if (destinations.size >= 3) Modifier.fillMaxWidth() else Modifier.wrapContentWidth()),
+                    shape = CircleShape,
+                    color = pillSurfaceColor,
+                    shadowElevation = if (hasCustomBg) 4.dp else 6.dp,
+                    border = if (hasCustomBg) {
+                        BorderStroke(
+                            width = 0.75.dp,
+                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
+                        )
+                    } else null,
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .height(64.dp)
+                            .padding(horizontal = if (isUltraCompact) 6.dp else 8.dp)
+                            .selectableGroup(),
+                        horizontalArrangement = if (destinations.size >= 3) {
+                            Arrangement.SpaceBetween
+                        } else {
+                            Arrangement.spacedBy(8.dp)
+                        },
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        destinations.forEachIndexed { index, destination ->
+                            val isSelected = index == effectiveSelectedIndex
+                            val labelText = stringResource(destination.label)
+                            val itemContainer by animateColorAsState(
+                                targetValue = if (isSelected) activePillBg else androidx.compose.ui.graphics.Color.Transparent,
+                                label = "nova_nav_container"
+                            )
+                            val itemContent by animateColorAsState(
+                                targetValue = if (isSelected) activePillContent else MaterialTheme.colorScheme.onSurfaceVariant,
+                                label = "nova_nav_content"
+                            )
+
+                            CompositionLocalProvider(LocalContentColor provides itemContent) {
+                                Row(
+                                    modifier = Modifier
+                                        .height(48.dp)
+                                        .clip(CircleShape)
+                                        .background(itemContainer)
+                                        .selectable(
+                                            selected = isSelected,
+                                            onClick = { onPageChange(index) },
+                                            role = Role.Tab
+                                        )
+                                        .animateContentSize(
+                                            animationSpec = spring(
+                                                dampingRatio = 0.85f,
+                                                stiffness = 460f
+                                            )
+                                        )
+                                        .padding(
+                                            horizontal = when {
+                                                isSelected && showExpandingLabel -> if (isUltraCompact) 12.dp else 16.dp
+                                                isUltraCompact -> 10.dp
+                                                else -> 12.dp
+                                            }
+                                        ),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Icon(
+                                        imageVector = if (isSelected) destination.iconSelected else destination.iconNotSelected,
+                                        contentDescription = if (isSelected && showExpandingLabel) null else labelText,
+                                        tint = itemContent,
+                                        modifier = Modifier.size(22.dp)
+                                    )
+                                    if (showExpandingLabel) {
+                                        AnimatedVisibility(
+                                            visible = isSelected,
+                                            enter = fadeIn(animationSpec = spring(stiffness = Spring.StiffnessMedium)) +
+                                                expandHorizontally(
+                                                    animationSpec = spring(
+                                                        dampingRatio = 0.86f,
+                                                        stiffness = 460f
+                                                    )
+                                                ),
+                                            exit = fadeOut(animationSpec = spring(stiffness = Spring.StiffnessMedium)) +
+                                                shrinkHorizontally(
+                                                    animationSpec = spring(
+                                                        dampingRatio = Spring.DampingRatioNoBouncy,
+                                                        stiffness = 500f
+                                                    )
+                                                ),
+                                        ) {
+                                            Text(
+                                                text = labelText,
+                                                style = MaterialTheme.typography.labelLarge,
+                                                fontWeight = FontWeight.Bold,
+                                                maxLines = 1,
+                                                softWrap = false,
+                                                overflow = TextOverflow.Ellipsis,
                                             )
                                         }
                                     }

@@ -1024,6 +1024,7 @@ fun SettingsPage(bottomPadding: Dp) {
                             val uiThemes = listOf(
                                 stringResource(R.string.ui_theme_default),
                                 stringResource(R.string.ui_theme_bakasu),
+                                stringResource(R.string.ui_theme_nova),
                             )
                             val selectedThemeIdx = anhiutangerinee.kittisu.ui.theme.AppUiTheme.entries
                                 .indexOf(ThemeConfig.uiTheme)

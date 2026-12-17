@@ -70,6 +70,7 @@ import androidx.compose.material.icons.twotone.PowerSettingsNew
 import androidx.compose.material.icons.twotone.Security
 import androidx.compose.material.icons.twotone.SettingsSuggest
 import androidx.compose.material.icons.twotone.Storage
+import androidx.compose.material.icons.twotone.Storefront
 import androidx.compose.material.icons.twotone.Tune
 import androidx.compose.material.icons.twotone.Visibility
 import androidx.compose.material.icons.twotone.VisibilityOff
@@ -213,6 +214,7 @@ fun HomePage(
     }
 
     val isBakaSu = ThemeConfig.isBakaSuTheme
+    val isNova = ThemeConfig.isNovaTheme
     val topAppBarState = rememberTopAppBarState(
         initialHeightOffset = if (isBakaSu) -154f else 0f,
         initialHeightOffsetLimit = if (isBakaSu) -154f else -Float.MAX_VALUE,
@@ -473,7 +475,31 @@ fun HomePage(
                         }
                     }
 
-                    if (!isBakaSu) {
+                    if (isNova) {
+                        NovaStatusCard(
+                            systemStatus = viewModel.systemStatus,
+                            onClickInstall = onClickInstallAction,
+                            onClickSuperKey = onClickSuperKeyAction,
+                            onClickKpm = onClickKpmAction,
+                            onClickInstallApd = onClickInstallApdAction,
+                            onClickJailbreak = onClickJailbreakAction
+                        )
+
+                        // Display-only BGM card (no playback — visual theme badge)
+                        val bgmTitle = CustomThemeConfig.displayBgmTitle()
+                        if (CustomThemeConfig.bgmEnabled &&
+                            CustomThemeConfig.showBgmIndicator &&
+                            bgmTitle.isNotBlank()
+                        ) {
+                            ThemeBgmDisplayBanner(
+                                trackTitle = bgmTitle,
+                                themeName = CustomThemeConfig.activeThemeName,
+                                looping = CustomThemeConfig.bgmLooping,
+                                volumePercent = (CustomThemeConfig.bgmVolume * 100f).toInt(),
+                                onClick = { navigator.push(Route.Themes) },
+                            )
+                        }
+                    } else if (!isBakaSu) {
                         StatusCard(
                             systemStatus = viewModel.systemStatus,
                             onClickInstall = onClickInstallAction,
@@ -650,6 +676,23 @@ fun HomePage(
                             isHideZygiskImplement = viewModel.isHideZygiskImplement,
                             isHideMetaModuleImplement = viewModel.isHideMetaModuleImplement,
                         )
+                    } else if (isNova) {
+                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            NovaStatsRow(
+                                systemStatus = viewModel.systemStatus,
+                                systemInfo = viewModel.systemInfo,
+                                onOpenKpm = { navigator.push(Route.Kpm) }
+                            )
+                            if (CustomThemeConfig.showInfoCard) {
+                                NovaInfoCard(
+                                    systemInfo = viewModel.systemInfo,
+                                    isSimpleMode = viewModel.isSimpleMode,
+                                    isHideSusfsStatus = viewModel.isHideSusfsStatus,
+                                    isHideZygiskImplement = viewModel.isHideZygiskImplement,
+                                    isHideMetaModuleImplement = viewModel.isHideMetaModuleImplement,
+                                )
+                            }
+                        }
                     } else if (CustomThemeConfig.showInfoCard) {
                         InfoCard(
                             systemInfo = viewModel.systemInfo,
@@ -666,6 +709,8 @@ fun HomePage(
                     if (isBakaSu) {
                         BakaSuDonateCard()
                         BakaSuLearnMoreCard()
+                    } else if (isNova) {
+                        NovaSupportLinks()
                     } else {
                         if (CustomThemeConfig.showDonateCard) DonateCard()
                         if (CustomThemeConfig.showLearnMoreCard) LearnMoreCard()
@@ -1034,9 +1079,20 @@ private fun TopBar(
     val appName = stringResource(R.string.app_name)
     val primaryColor = MaterialTheme.colorScheme.primary
     val isBakaSu = ThemeConfig.isBakaSuTheme
+    val isNova = ThemeConfig.isNovaTheme
 
     LargeFlexibleTopAppBar(
         modifier = Modifier.blurEffect(),
+        navigationIcon = {
+            if (isNova) {
+                IconButton(onClick = { navigator.push(Route.Themes) }) {
+                    Icon(
+                        imageVector = Icons.TwoTone.Storefront,
+                        contentDescription = stringResource(R.string.theme_studio_title),
+                    )
+                }
+            }
+        },
         title = {
             if (isBakaSu) {
                 Text(text = appName)

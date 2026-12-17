@@ -1036,12 +1036,21 @@ fun MainScreen() {
                             }
 
                             Box(modifier = Modifier.align(Alignment.BottomCenter)) {
-                                BottomBar(
-                                    destinations = pages,
-                                    selectedPage = uiSelectedPage,
-                                    onPageChange = handlePageChange,
-                                    visible = showBottomBar,
-                                )
+                                if (ThemeConfig.isNovaTheme) {
+                                    anhiutangerinee.kittisu.ui.activity.component.NovaBottomBar(
+                                        destinations = pages,
+                                        selectedPage = uiSelectedPage,
+                                        onPageChange = handlePageChange,
+                                        visible = showBottomBar,
+                                    )
+                                } else {
+                                    BottomBar(
+                                        destinations = pages,
+                                        selectedPage = uiSelectedPage,
+                                        onPageChange = handlePageChange,
+                                        visible = showBottomBar,
+                                    )
+                                }
                             }
                         }
                     }

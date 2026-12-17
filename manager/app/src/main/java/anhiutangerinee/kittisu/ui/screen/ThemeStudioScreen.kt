@@ -1514,6 +1514,40 @@ private fun CustomizeStudioTab(
             }
         }
 
+        // Section 0: UI Layout Style (Default / BakaSU / SukiSU-Nova)
+        item {
+            StudioSectionCard(
+                icon = Icons.TwoTone.Palette,
+                title = stringResource(R.string.ui_theme_title),
+            ) {
+                Text(
+                    text = stringResource(R.string.ui_theme_summary),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    val styles = listOf(
+                        anhiutangerinee.kittisu.ui.theme.AppUiTheme.DEFAULT to R.string.ui_theme_default,
+                        anhiutangerinee.kittisu.ui.theme.AppUiTheme.BAKASU to R.string.ui_theme_bakasu,
+                        anhiutangerinee.kittisu.ui.theme.AppUiTheme.NOVA to R.string.ui_theme_nova,
+                    )
+                    styles.forEach { (uiStyle, labelRes) ->
+                        FilterChip(
+                            selected = ThemeConfig.uiTheme == uiStyle,
+                            onClick = {
+                                anhiutangerinee.kittisu.ui.theme.ThemeManager.saveUiTheme(context, uiStyle)
+                            },
+                            colors = chipColors,
+                            label = { Text(stringResource(labelRes)) }
+                        )
+                    }
+                }
+            }
+        }
+
         // Section 1: Buttons
         item {
             StudioSectionCard(
