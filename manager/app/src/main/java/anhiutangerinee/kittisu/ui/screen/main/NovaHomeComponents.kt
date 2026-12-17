@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -862,21 +863,21 @@ internal fun NovaSupportLinks() {
         DonateQrDialog(onDismiss = { showDonateQr = false })
     }
 
-    SegmentedColumn {
+    SegmentedColumn(
+        contentPadding = PaddingValues(0.dp)
+    ) {
         if (showDonate) {
             item {
                 SettingsBaseWidget(
-                    iconPlaceholder = false,
                     title = stringResource(R.string.home_support_title),
                     description = stringResource(R.string.home_support_content),
                     onClick = { showDonateQr = true },
-                    foreContent = {
+                    leadingContent = {
                         NovaIconTile(
                             icon = Icons.TwoTone.VolunteerActivism,
                             containerColor = MaterialTheme.colorScheme.primaryContainer,
                             contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                         )
-                        Spacer(Modifier.width(14.dp))
                     },
                 ) {
                     Icon(
@@ -891,17 +892,15 @@ internal fun NovaSupportLinks() {
         if (showLearnMore) {
             item {
                 SettingsBaseWidget(
-                    iconPlaceholder = false,
                     title = stringResource(R.string.home_learn_kernelsu),
                     description = stringResource(R.string.home_click_to_learn_kernelsu),
                     onClick = { uriHandler.openUri(learnMoreUrl) },
-                    foreContent = {
+                    leadingContent = {
                         NovaIconTile(
                             icon = Icons.AutoMirrored.TwoTone.MenuBook,
                             containerColor = MaterialTheme.colorScheme.secondaryContainer,
                             contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
                         )
-                        Spacer(Modifier.width(14.dp))
                     },
                 ) {
                     Icon(
