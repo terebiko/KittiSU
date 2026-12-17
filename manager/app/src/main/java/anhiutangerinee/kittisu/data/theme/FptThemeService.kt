@@ -160,6 +160,17 @@ object FptThemeService {
         sourceUri: Uri,
         fallbackName: String = "Imported Theme",
     ): Result<FptThemeCodec.LocalFinaTheme> = withContext(Dispatchers.IO) {
+        // Auto-detect SukiSU-Nova `.sukisu` encrypted packages by `SKTH` magic header
+        val isNovaPkg = runCatching {
+            context.contentResolver.openInputStream(sourceUri)?.use { input ->
+                val head = ByteArray(4)
+                val n = input.read(head)
+                n == 4 && NovaThemeCodec.hasValidHeader(head)
+            } ?: false
+        }.getOrDefault(false)
+        if (isNovaPkg) {
+            return@withContext NovaThemeStoreService.importSukisuToLibrary(context, sourceUri, fallbackName)
+        }
         val extractTmp = File(context.cacheDir, "fpt-import-${UUID.randomUUID()}")
         try {
             val id = "local_${System.currentTimeMillis()}"
@@ -231,18 +242,24 @@ object FptThemeService {
     suspend fun applyLocalTheme(
         context: Context,
         theme: FptThemeCodec.LocalFinaTheme,
-    ): Result<Unit> = applyFptFile(
-        context = context,
-        fptFile = File(theme.fptPath),
-        fallbackMeta = FptThemeCodec.FptMetadata(
-            name = theme.name,
-            type = theme.type,
-            version = theme.version,
-            author = theme.author,
-            description = theme.description,
-        ),
-        themeId = theme.id,
-    )
+    ): Result<Unit> {
+        val pkgFile = File(theme.fptPath)
+        if (theme.fptPath.endsWith(".sukisu", ignoreCase = true) || NovaThemeCodec.hasValidHeader(pkgFile)) {
+            return NovaThemeStoreService.applySukisuTheme(context, theme)
+        }
+        return applyFptFile(
+            context = context,
+            fptFile = pkgFile,
+            fallbackMeta = FptThemeCodec.FptMetadata(
+                name = theme.name,
+                type = theme.type,
+                version = theme.version,
+                author = theme.author,
+                description = theme.description,
+            ),
+            themeId = theme.id,
+        )
+    }
 
     suspend fun applyFptFile(
         context: Context,
