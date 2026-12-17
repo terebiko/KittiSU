@@ -1713,6 +1713,39 @@ private fun CustomizeStudioTab(
                 }
 
                 val hasAnyBg = ThemeConfig.isFullScreenBackgroundEnabled || ThemeConfig.customBackgroundUri != null
+                if (hasAnyBg) {
+                    Text(
+                        text = stringResource(R.string.theme_overlay_presets),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        val presets = listOf(
+                            Triple(R.string.theme_overlay_frosted, 0.88f, 0.25f),
+                            Triple(R.string.theme_overlay_balanced, 0.78f, 0.35f),
+                            Triple(R.string.theme_overlay_dark, 0.84f, 0.55f),
+                            Triple(R.string.theme_overlay_clear, 0.62f, 0.12f),
+                        )
+                        presets.forEach { (labelRes, presetAlpha, presetDim) ->
+                            val isSelected = kotlin.math.abs(CardConfig.cardAlpha - presetAlpha) < 0.03f &&
+                                kotlin.math.abs(ThemeConfig.fullScreenBackgroundDim - presetDim) < 0.04f
+                            FilterChip(
+                                selected = isSelected,
+                                onClick = {
+                                    CardConfig.updateAlpha(presetAlpha, isCustom = true)
+                                    CardConfig.save(context)
+                                    BackgroundManager.saveFullScreenBackgroundDim(context, presetDim)
+                                },
+                                colors = chipColors,
+                                label = { Text(stringResource(labelRes)) }
+                            )
+                        }
+                    }
+                }
+
                 StudioSliderRow(
                     label = stringResource(R.string.settings_card_alpha),
                     valueText = if (hasAnyBg) {

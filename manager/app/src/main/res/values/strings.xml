@@ -197,6 +197,8 @@
     <string name="flash_failed">Flash failed</string>
     <string name="selected_lkm">Selected LKM: %s</string>
     <string name="save_log">Save logs</string>
+    <string name="copy_log">Copy logs</string>
+    <string name="log_copied">Logs copied to clipboard</string>
     <string name="log_saved">Logs saved</string>
     <string name="unknown_module">Unknown module</string>
     <string name="confirm">Confirm</string>
@@ -929,6 +931,13 @@ Important Note:\n
     <string name="ui_theme_bakasu_desc">Classic BakaSU UI &amp; docked bar</string>
     <string name="ui_theme_nova">SukiSU-Nova</string>
     <string name="ui_theme_nova_desc">Hero radar rings, stat tiles &amp; expanding pill bar</string>
+    <string name="settings_delete_zip_after_install">Auto-delete module ZIP after install</string>
+    <string name="settings_delete_zip_after_install_summary">Automatically remove the source ZIP file after a module installs successfully</string>
+    <string name="theme_overlay_presets">Wallpaper readability presets</string>
+    <string name="theme_overlay_frosted">Frosted glass</string>
+    <string name="theme_overlay_balanced">Balanced</string>
+    <string name="theme_overlay_dark">Dark wallpaper</string>
+    <string name="theme_overlay_clear">Clear glass</string>
     <string name="home_version_info">Version Info</string>
     <string name="home_status_info">Status Info</string>
     <string name="home_short_info">SuperUser: %1$d, Modules: %2$d</string>

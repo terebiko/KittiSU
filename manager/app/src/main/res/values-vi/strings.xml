@@ -133,6 +133,8 @@
     <string name="flash_failed">Flash thất bại</string>
     <string name="selected_lkm">Đã chọn LKM: %s</string>
     <string name="save_log">Lưu nhật ký</string>
+    <string name="copy_log">Sao chép nhật ký</string>
+    <string name="log_copied">Đã sao chép nhật ký vào bộ nhớ tạm</string>
     <string name="log_saved">Nhật ký đã được lưu</string>
     <string name="unknown_module">Module không xác định</string>
     <string name="confirm">Xác nhận</string>
@@ -920,6 +922,13 @@ Hãy đảm bảo bootloader đã được mở khóa trước khi tiếp tục!
     <string name="ui_theme_bakasu_desc">Giao diện y hệt BakaSU &amp; thanh điều hướng gắn đáy</string>
     <string name="ui_theme_nova">SukiSU-Nova</string>
     <string name="ui_theme_nova_desc">Thẻ Hero vòng radar, ô thống kê &amp; thanh nổi mở rộng</string>
+    <string name="settings_delete_zip_after_install">Tự xóa file ZIP sau khi cài module</string>
+    <string name="settings_delete_zip_after_install_summary">Tự động xóa tệp ZIP nguồn sau khi cài đặt module thành công</string>
+    <string name="theme_overlay_presets">Chế độ dễ đọc trên hình nền</string>
+    <string name="theme_overlay_frosted">Kính mờ đậm</string>
+    <string name="theme_overlay_balanced">Cân bằng</string>
+    <string name="theme_overlay_dark">Nền tối</string>
+    <string name="theme_overlay_clear">Trong suốt</string>
     <string name="home_version_info">Thông tin phiên bản</string>
     <string name="home_status_info">Thông tin trạng thái</string>
     <string name="home_short_info">SuperUser: %1$d, Mô-đun: %2$d</string>

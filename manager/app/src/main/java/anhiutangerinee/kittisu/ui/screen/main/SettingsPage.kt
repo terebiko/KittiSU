@@ -1021,6 +1021,25 @@ fun SettingsPage(bottomPadding: Dp) {
                         }
 
                         item {
+                            // Auto-delete module ZIP after successful install (default OFF, ported from SukiSU-Nova)
+                            var deleteZipEnabled by rememberSaveable {
+                                mutableStateOf(anhiutangerinee.kittisu.ui.util.ModuleZipDeletion.isEnabled(context))
+                            }
+                            SettingsSwitchWidget(
+                                icon = Icons.TwoTone.DeleteForever,
+                                title = stringResource(R.string.settings_delete_zip_after_install),
+                                description = stringResource(R.string.settings_delete_zip_after_install_summary),
+                                checked = deleteZipEnabled,
+                                onCheckedChange = { enabled ->
+                                    deleteZipEnabled = enabled
+                                    scope.launch(Dispatchers.IO) {
+                                        anhiutangerinee.kittisu.ui.util.ModuleZipDeletion.setEnabled(context, enabled)
+                                    }
+                                }
+                            )
+                        }
+
+                        item {
                             val uiThemes = listOf(
                                 stringResource(R.string.ui_theme_default),
                                 stringResource(R.string.ui_theme_bakasu),

@@ -1,5 +1,7 @@
 package anhiutangerinee.kittisu.ui.screen
 
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -30,9 +32,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.twotone.Close
+import androidx.compose.material.icons.twotone.ContentCopy
 import androidx.compose.material.icons.twotone.Error
 import androidx.compose.material.icons.twotone.Refresh
 import androidx.compose.material.icons.twotone.Save
@@ -40,6 +44,7 @@ import androidx.compose.material.icons.twotone.Info
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.ExtendedFloatingActionButton
@@ -179,7 +184,7 @@ fun updateModuleInstallStatus(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun FlashScreen(flashIt: FlashIt) {
     val context = LocalContext.current
@@ -407,6 +412,14 @@ fun FlashScreen(flashIt: FlashIt) {
                     setFlashingStatus(FlashingStatus.SUCCESS)
 
                     viewModel.markNeedRefresh()
+
+                    // Opt-in source ZIP cleanup after successful module update (ported from SukiSU-Nova)
+                    scope.launch(Dispatchers.IO) {
+                        val enabled = anhiutangerinee.kittisu.ui.util.ModuleZipDeletion.isEnabled(context)
+                        if (anhiutangerinee.kittisu.ui.util.ModuleZipDeletion.shouldDeleteSourceAfterInstall(enabled, true)) {
+                            anhiutangerinee.kittisu.ui.util.ModuleZipDeletion.deleteInstalledModuleZip(context, flashIt.uri)
+                        }
+                    }
                 }
                 if (showReboot) {
                     text += "\n\n\n"
@@ -513,6 +526,21 @@ fun FlashScreen(flashIt: FlashIt) {
                     setFlashingStatus(FlashingStatus.SUCCESS)
 
                     viewModel.markNeedRefresh()
+
+                    // Opt-in source ZIP cleanup after successful module installation (ported from SukiSU-Nova)
+                    val zipUriToDelete = when (flashIt) {
+                        is FlashIt.FlashModule -> flashIt.uri
+                        is FlashIt.FlashModules -> flashIt.uris.getOrNull(flashIt.currentIndex)
+                        else -> null
+                    }
+                    if (zipUriToDelete != null) {
+                        scope.launch(Dispatchers.IO) {
+                            val enabled = anhiutangerinee.kittisu.ui.util.ModuleZipDeletion.isEnabled(context)
+                            if (anhiutangerinee.kittisu.ui.util.ModuleZipDeletion.shouldDeleteSourceAfterInstall(enabled, true)) {
+                                anhiutangerinee.kittisu.ui.util.ModuleZipDeletion.deleteInstalledModuleZip(context, zipUriToDelete)
+                            }
+                        }
+                    }
                 }
                 if (showReboot && !(flashIt is FlashIt.FlashModules && flashIt.fromPreset)) {
                     text += "\n\n\n"
@@ -641,12 +669,23 @@ fun FlashScreen(flashIt: FlashIt) {
             )
         }
 
+        val logCopiedString = stringResource(R.string.log_copied)
         Scaffold(
             topBar = {
                 TopBar(
                     currentFlashingStatus.value,
                     currentStatus,
                     onBack = onBack,
+                    onCopy = {
+                        val content = logContent.toString()
+                        if (content.isNotBlank()) {
+                            val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                            cm?.setPrimaryClip(ClipData.newPlainText("SovaSU Flash Log", content))
+                            scope.launch {
+                                snackBarHost.showSnackbar(logCopiedString)
+                            }
+                        }
+                    },
                     onSave = {
                         scope.launch {
                             val format = SimpleDateFormat("yyyy-MM-dd-HH-mm-ss", Locale.getDefault())
@@ -683,12 +722,16 @@ fun FlashScreen(flashIt: FlashIt) {
                             }
                         },
                         icon = {
-                            Icon(
-                                if (showFloatAction) Icons.TwoTone.Refresh else Icons.TwoTone.Close,
-                                contentDescription = stringResource(
-                                    id = if (showFloatAction) R.string.reboot else R.string.close
+                            if (actionInProgress) {
+                                CircularWavyProgressIndicator(modifier = Modifier.size(22.dp))
+                            } else {
+                                Icon(
+                                    if (showFloatAction) Icons.TwoTone.Refresh else Icons.TwoTone.Close,
+                                    contentDescription = stringResource(
+                                        id = if (showFloatAction) R.string.reboot else R.string.close
+                                    )
                                 )
-                            )
+                            }
                         },
                         text = {
                             Text(
@@ -747,6 +790,11 @@ fun FlashScreen(flashIt: FlashIt) {
                     }
                 )
 
+                val consoleContainer = if (ThemeConfig.isNovaTheme) {
+                    MaterialTheme.colorScheme.surfaceContainerLowest
+                } else {
+                    MaterialTheme.colorScheme.surfaceContainerHigh
+                }
                 Surface(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -757,16 +805,18 @@ fun FlashScreen(flashIt: FlashIt) {
                             top = 8.dp,
                             bottom = innerPadding.calculateBottomPadding() + 16.dp
                         ),
-                    shape = MaterialTheme.shapes.extraLarge,
-                    color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(
+                    shape = if (ThemeConfig.isNovaTheme) MaterialTheme.shapes.large else MaterialTheme.shapes.extraLarge,
+                    color = consoleContainer.copy(
                         alpha = if (hasCustomBackdrop) 0.94f else 1f
                     ),
                     contentColor = MaterialTheme.colorScheme.onSurface,
-                    tonalElevation = 4.dp,
-                    shadowElevation = if (hasCustomBackdrop) 6.dp else 2.dp,
+                    tonalElevation = if (ThemeConfig.isNovaTheme) 1.dp else 4.dp,
+                    shadowElevation = if (hasCustomBackdrop) 6.dp else if (ThemeConfig.isNovaTheme) 0.dp else 2.dp,
                     border = BorderStroke(
                         width = 1.dp,
-                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
+                        color = MaterialTheme.colorScheme.outlineVariant.copy(
+                            alpha = if (ThemeConfig.isNovaTheme) 0.9f else 0.45f
+                        )
                     )
                 ) {
                     Column(modifier = Modifier.fillMaxSize()) {
@@ -801,15 +851,25 @@ fun FlashScreen(flashIt: FlashIt) {
                                 .verticalScroll(scrollState)
                         ) {
                             LaunchedEffect(text) {
-                                scrollState.animateScrollTo(scrollState.maxValue)
+                                // Only auto-scroll when the user is already near the bottom
+                                val nearBottom = scrollState.maxValue - scrollState.value <= 120
+                                if (nearBottom || scrollState.value == 0) {
+                                    scrollState.animateScrollTo(scrollState.maxValue)
+                                }
                             }
-                            Text(
-                                modifier = Modifier.padding(16.dp),
-                                text = text,
-                                style = MaterialTheme.typography.bodyMedium,
-                                fontFamily = FontFamily.Monospace,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
+                            SelectionContainer {
+                                Text(
+                                    modifier = Modifier.padding(16.dp),
+                                    text = text,
+                                    style = if (ThemeConfig.isNovaTheme) {
+                                        MaterialTheme.typography.bodySmall
+                                    } else {
+                                        MaterialTheme.typography.bodyMedium
+                                    },
+                                    fontFamily = FontFamily.Monospace,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                            }
                         }
                     }
                 }
@@ -1052,6 +1112,7 @@ private fun TopBar(
     status: FlashingStatus,
     moduleStatus: ModuleInstallStatus = ModuleInstallStatus(),
     onBack: () -> Unit,
+    onCopy: () -> Unit = {},
     onSave: () -> Unit = {},
     scrollBehavior: TopAppBarScrollBehavior
 ) {
@@ -1107,6 +1168,12 @@ private fun TopBar(
                     MaterialTheme.colorScheme.surfaceContainer,
         ),
         actions = {
+            IconButton(onClick = onCopy) {
+                Icon(
+                    imageVector = Icons.TwoTone.ContentCopy,
+                    contentDescription = stringResource(id = R.string.copy_log),
+                )
+            }
             IconButton(onClick = onSave) {
                 Icon(
                     imageVector = Icons.TwoTone.Save,

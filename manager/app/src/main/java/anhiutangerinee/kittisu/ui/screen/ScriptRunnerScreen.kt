@@ -94,7 +94,10 @@ import anhiutangerinee.kittisu.ui.theme.CardConfig
 import anhiutangerinee.kittisu.ui.theme.ThemeConfig
 import anhiutangerinee.kittisu.ui.theme.blurEffect
 import anhiutangerinee.kittisu.ui.theme.m3CardContainerColor
+import anhiutangerinee.kittisu.ui.util.ShellHighlightColors
+import anhiutangerinee.kittisu.ui.util.ShellSyntaxVisualTransformation
 import anhiutangerinee.kittisu.ui.util.getRootShell
+import anhiutangerinee.kittisu.ui.util.rememberShellHighlight
 import anhiutangerinee.kittisu.ui.util.shellQuote
 import com.topjohnwu.superuser.CallbackList
 import kotlinx.coroutines.Dispatchers
@@ -374,6 +377,10 @@ fun ScriptRunnerScreen() {
                         shape = MaterialTheme.shapes.medium,
                         modifier = Modifier.fillMaxWidth()
                     )
+                    val editorBgColor = MaterialTheme.colorScheme.surfaceContainerHigh
+                    val editorHighlight = remember(editorBgColor) {
+                        ShellSyntaxVisualTransformation(ShellHighlightColors.forBackground(editorBgColor))
+                    }
                     OutlinedTextField(
                         value = body,
                         onValueChange = { body = it },
@@ -382,6 +389,7 @@ fun ScriptRunnerScreen() {
                             fontFamily = FontFamily.Monospace,
                             fontSize = 12.sp
                         ),
+                        visualTransformation = editorHighlight,
                         minLines = 6,
                         maxLines = 12,
                         shape = MaterialTheme.shapes.medium,
@@ -768,7 +776,7 @@ fun ScriptRunnerScreen() {
                                 }
                             }
 
-                            // 2-line monospace preview of script body
+                            // 2-line monospace syntax-highlighted preview of script body
                             val preview = remember(script.content) {
                                 script.content.lines()
                                     .filter { it.isNotBlank() && !it.trimStart().startsWith("#!") }
@@ -776,13 +784,18 @@ fun ScriptRunnerScreen() {
                                     .joinToString("\n")
                                     .ifBlank { script.content.trim() }
                             }
+                            val previewSurfaceColor = MaterialTheme.colorScheme.surfaceContainerHighest
+                            val previewColors = remember(previewSurfaceColor) {
+                                ShellHighlightColors.forBackground(previewSurfaceColor)
+                            }
+                            val highlightedPreview = rememberShellHighlight(preview, previewColors)
                             Surface(
                                 shape = MaterialTheme.shapes.small,
-                                color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.55f),
+                                color = previewSurfaceColor.copy(alpha = 0.55f),
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Text(
-                                    text = preview,
+                                    text = highlightedPreview,
                                     style = MaterialTheme.typography.bodySmall.copy(
                                         fontFamily = FontFamily.Monospace,
                                         fontSize = 11.sp
