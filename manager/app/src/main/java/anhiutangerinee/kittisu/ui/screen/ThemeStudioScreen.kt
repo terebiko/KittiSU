@@ -115,6 +115,8 @@ import coil.request.ImageRequest
 import anhiutangerinee.kittisu.R
 import anhiutangerinee.kittisu.data.theme.FptThemeCodec
 import anhiutangerinee.kittisu.data.theme.FptThemeService
+import anhiutangerinee.kittisu.data.theme.NovaThemeCodec
+import anhiutangerinee.kittisu.data.theme.NovaThemeStoreService
 import anhiutangerinee.kittisu.ui.component.settings.AppBackButton
 import anhiutangerinee.kittisu.ui.navigation.LocalNavigator
 import anhiutangerinee.kittisu.ui.theme.BackgroundManager
@@ -143,9 +145,26 @@ fun ThemeStudioScreen() {
 
     val pagerState = rememberPagerState(initialPage = 0, pageCount = { 3 })
     val selectedTab = pagerState.currentPage
+    var activeStoreSource by rememberSaveable {
+        mutableStateOf(if (ThemeConfig.isNovaTheme) "nova" else "finasu")
+    }
     var onlineThemes by remember { mutableStateOf<List<FptThemeCodec.RemoteFinaTheme>>(emptyList()) }
     var onlineLoading by remember { mutableStateOf(false) }
     var onlineError by remember { mutableStateOf<String?>(null) }
+
+    // SukiSU-Nova Theme Store state
+    var novaBaseUrl by remember { mutableStateOf(NovaThemeStoreService.getConfiguredBaseUrl(context)) }
+    var novaThemes by remember { mutableStateOf<List<NovaThemeCodec.NovaStoreEntry>>(emptyList()) }
+    var novaActiveToken by remember { mutableStateOf(NovaThemeStoreService.cachedTokenForBase(novaBaseUrl)) }
+    var novaHealth by remember { mutableStateOf<NovaThemeStoreService.StoreHealth?>(null) }
+    var novaSavedAccount by remember { mutableStateOf(NovaThemeStoreService.getSavedAccount(context)) }
+    var novaLoading by remember { mutableStateOf(false) }
+    var novaError by remember { mutableStateOf<String?>(null) }
+    var novaDeviceLimitError by remember { mutableStateOf(false) }
+    var novaFromCache by remember { mutableStateOf(false) }
+    var showNovaLoginDialog by remember { mutableStateOf(false) }
+    var showNovaConfigDialog by remember { mutableStateOf(false) }
+
     var localThemes by remember { mutableStateOf<List<FptThemeCodec.LocalFinaTheme>>(emptyList()) }
     var busyMessage by remember { mutableStateOf<String?>(null) }
     val downloadProgressMap = remember { mutableStateMapOf<String, Float>() }
@@ -193,9 +212,42 @@ fun ThemeStudioScreen() {
         }
     }
 
+    fun refreshNovaStore() {
+        scope.launch {
+            novaLoading = true
+            novaError = null
+            novaDeviceLimitError = false
+            val targetUrl = NovaThemeStoreService.getConfiguredBaseUrl(context)
+            novaBaseUrl = targetUrl
+            novaSavedAccount = NovaThemeStoreService.getSavedAccount(context)
+            launch {
+                NovaThemeStoreService.checkHealth(targetUrl)
+                    .onSuccess { novaHealth = it }
+            }
+            NovaThemeStoreService.fetchCatalog(context, targetUrl)
+                .onSuccess { res ->
+                    novaThemes = res.catalog.themes
+                    novaActiveToken = res.activeToken
+                    novaFromCache = res.fromCache
+                }
+                .onFailure { err ->
+                    novaError = err.message ?: "Network error"
+                    novaDeviceLimitError = err is NovaThemeStoreService.DeviceLimitReachedException ||
+                        err is NovaThemeStoreService.UnauthorizedStoreException
+                }
+            novaLoading = false
+        }
+    }
+
     LaunchedEffect(Unit) {
         refreshLocal()
         refreshOnline()
+    }
+
+    LaunchedEffect(activeStoreSource) {
+        if (activeStoreSource == "nova" && novaThemes.isEmpty() && !novaLoading) {
+            refreshNovaStore()
+        }
     }
 
     val importFptLauncher = rememberLauncherForActivityResult(
@@ -352,6 +404,73 @@ fun ThemeStudioScreen() {
                 }
             busyMessage = null
         }
+    }
+
+    fun downloadAndApplyNova(entry: NovaThemeCodec.NovaStoreEntry) {
+        val progressKey = "nova_${entry.id}"
+        if (downloadProgressMap.containsKey(progressKey)) return
+        scope.launch {
+            downloadProgressMap[progressKey] = 0.02f
+            val res = NovaThemeStoreService.downloadThemeToLibrary(
+                context = context,
+                entry = entry,
+                baseUrl = novaBaseUrl,
+            ) { progress ->
+                downloadProgressMap[progressKey] = progress.coerceIn(0f, 1f)
+            }
+            downloadProgressMap.remove(progressKey)
+            res.onSuccess { local ->
+                localThemes = FptThemeService.listLocalThemes(context)
+                busyMessage = context.getString(R.string.theme_applying_busy)
+                FptThemeService.applyLocalTheme(context, local)
+                    .onSuccess {
+                        Toast.makeText(context, appliedMsg, Toast.LENGTH_SHORT).show()
+                    }
+                    .onFailure { err ->
+                        Toast.makeText(context, "$opFailedPrefix: ${err.message}", Toast.LENGTH_LONG).show()
+                    }
+                busyMessage = null
+            }.onFailure { err ->
+                Toast.makeText(context, "$opFailedPrefix: ${err.message}", Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+
+    if (showNovaLoginDialog) {
+        NovaAccountLoginDialog(
+            baseUrl = novaBaseUrl,
+            savedAccount = novaSavedAccount,
+            onDismiss = { showNovaLoginDialog = false },
+            onSignedIn = { info ->
+                novaSavedAccount = info
+                showNovaLoginDialog = false
+                refreshNovaStore()
+            },
+            onSignedOut = {
+                novaSavedAccount = null
+                novaThemes = emptyList()
+                novaActiveToken = ""
+                showNovaLoginDialog = false
+                refreshNovaStore()
+            }
+        )
+    }
+
+    if (showNovaConfigDialog) {
+        NovaStoreConfigDialog(
+            initialBaseUrl = novaBaseUrl,
+            initialToken = NovaThemeStoreService.getManualToken(context),
+            onDismiss = { showNovaConfigDialog = false },
+            onSave = { newUrl, newToken ->
+                NovaThemeStoreService.setConfiguredBaseUrl(context, newUrl)
+                NovaThemeStoreService.setManualToken(context, newToken)
+                novaBaseUrl = newUrl
+                novaThemes = emptyList()
+                novaHealth = null
+                showNovaConfigDialog = false
+                refreshNovaStore()
+            }
+        )
     }
 
     if (busyMessage != null) {
@@ -601,7 +720,9 @@ fun ThemeStudioScreen() {
                         )
                     }
                     if (selectedTab == 0) {
-                        IconButton(onClick = { refreshOnline() }) {
+                        IconButton(onClick = {
+                            if (activeStoreSource == "nova") refreshNovaStore() else refreshOnline()
+                        }) {
                             Icon(
                                 imageVector = Icons.TwoTone.Refresh,
                                 contentDescription = stringResource(R.string.network_retry)
@@ -697,18 +818,100 @@ fun ThemeStudioScreen() {
                 modifier = Modifier.fillMaxSize(),
             ) { page ->
                 when (page) {
-                    0 -> OnlineStoreTab(
-                        themes = onlineThemes,
-                        localThemes = localThemes,
-                        isLoading = onlineLoading,
-                        error = onlineError,
-                        downloadProgress = downloadProgressMap,
-                        bottomPadding = innerPadding.calculateBottomPadding(),
-                        onRetry = { refreshOnline() },
-                        onCardClick = { selectedRemoteDetail = it },
-                        onDownloadAndApply = { downloadAndApplyRemote(it) },
-                        onApplyLocal = { applyLocal(it) },
-                    )
+                    0 -> Column(modifier = Modifier.fillMaxSize()) {
+                        // Store provider pill switcher: FinaSU Store <-> SukiSU-Nova Store
+                        Surface(
+                            shape = CircleShape,
+                            color = m3CardContainerColor().copy(alpha = CardConfig.cardAlpha.coerceAtLeast(0.90f)),
+                            border = BorderStroke(
+                                0.6.dp,
+                                MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
+                            ),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 8.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(4.dp),
+                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                listOf(
+                                    "finasu" to stringResource(R.string.theme_store_finasu),
+                                    "nova" to stringResource(R.string.theme_store_nova),
+                                ).forEach { (key, label) ->
+                                    val selected = activeStoreSource == key
+                                    Surface(
+                                        onClick = { activeStoreSource = key },
+                                        shape = CircleShape,
+                                        color = if (selected) {
+                                            MaterialTheme.colorScheme.primary
+                                        } else {
+                                            Color.Transparent
+                                        },
+                                        contentColor = if (selected) {
+                                            MaterialTheme.colorScheme.onPrimary
+                                        } else {
+                                            MaterialTheme.colorScheme.onSurfaceVariant
+                                        },
+                                        modifier = Modifier.weight(1f)
+                                    ) {
+                                        Box(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .padding(vertical = 8.dp, horizontal = 10.dp),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Text(
+                                                text = label,
+                                                style = MaterialTheme.typography.labelLarge,
+                                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        if (activeStoreSource == "nova") {
+                            NovaOnlineStoreTab(
+                                themes = novaThemes,
+                                localThemes = localThemes,
+                                activeBaseUrl = novaBaseUrl,
+                                activeToken = novaActiveToken,
+                                health = novaHealth,
+                                savedAccount = novaSavedAccount,
+                                isLoading = novaLoading,
+                                error = novaError,
+                                isDeviceLimitError = novaDeviceLimitError,
+                                isFromCache = novaFromCache,
+                                downloadProgress = downloadProgressMap,
+                                bottomPadding = innerPadding.calculateBottomPadding(),
+                                onRetry = { refreshNovaStore() },
+                                onOpenLogin = { showNovaLoginDialog = true },
+                                onOpenConfig = { showNovaConfigDialog = true },
+                                onImportLocalSukisu = { importFptLauncher.launch(arrayOf("*/*")) },
+                                onDownloadAndApply = { downloadAndApplyNova(it) },
+                                onApplyLocal = { applyLocal(it) },
+                            )
+                        } else {
+                            OnlineStoreTab(
+                                themes = onlineThemes,
+                                localThemes = localThemes,
+                                isLoading = onlineLoading,
+                                error = onlineError,
+                                downloadProgress = downloadProgressMap,
+                                bottomPadding = innerPadding.calculateBottomPadding(),
+                                onRetry = { refreshOnline() },
+                                onCardClick = { selectedRemoteDetail = it },
+                                onDownloadAndApply = { downloadAndApplyRemote(it) },
+                                onApplyLocal = { applyLocal(it) },
+                            )
+                        }
+                    }
                     1 -> LocalLibraryTab(
                         localThemes = localThemes,
                         bottomPadding = innerPadding.calculateBottomPadding(),
